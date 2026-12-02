@@ -215,11 +215,11 @@ jobs:
         env:
           VERSION: ${{ needs.publish.outputs.version }}
         run: |
-          for i in $(seq 1 30); do
+          for i in $(seq 1 60); do
             npm view "mnkit@$VERSION" version && npm view "@midnightntwrk/mnkit-wallet@$VERSION" version && exit 0
             sleep 10
           done
-          echo "::error::mnkit@$VERSION is not on npm after 5 minutes"
+          echo "::error::mnkit@$VERSION is not on npm after 10 minutes"
           exit 1
 
       - name: npx mnkit init, derive, test:sim and validate on a local network from npm
