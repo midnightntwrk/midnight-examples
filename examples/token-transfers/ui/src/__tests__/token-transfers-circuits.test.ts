@@ -14,15 +14,15 @@
 // Seed file: generated once by `npm run new:ui`, then yours to edit. The drift
 // check ignores it.
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { FinalizedCallTxData } from "@midnight-ntwrk/midnight-js-contracts";
+import type { FinalizedCallTxData } from "@midnightntwrk/midnight-js-contracts";
 import {
   createCircuitContext,
   createConstructorContext,
   dummyContractAddress,
   rawTokenType,
   type Effects,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { toHex } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { Contract, createInitialPrivateState, ledger } from "../midnight/contract";
 import {
   CUSTOM_DOMAIN,

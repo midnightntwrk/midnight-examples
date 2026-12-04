@@ -19,7 +19,7 @@
 // check ignores it.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Copy, Loader2 } from "lucide-react";
-import { toHex } from "@midnight-ntwrk/midnight-js-utils";
+import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

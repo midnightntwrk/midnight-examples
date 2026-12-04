@@ -19,13 +19,13 @@ import {
   createLedger9WalletProvider,
   type MidnightProviders,
   type ContractStateRead,
-} from '@midnight-ntwrk/midnight-js-types';
-import { ContractState } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
-import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
-import { NodeZkConfigProvider } from '@midnight-ntwrk/midnight-js-node-zk-config-provider';
-import { levelPrivateStateProvider } from '@midnight-ntwrk/midnight-js-level-private-state-provider';
-import { inMemoryPrivateStateProvider } from '@midnight-ntwrk/testkit-js';
+} from '@midnightntwrk/midnight-js-types';
+import { ContractState } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { indexerPublicDataProvider } from '@midnightntwrk/midnight-js-indexer-public-data-provider';
+import { httpClientProofProvider } from '@midnightntwrk/midnight-js-http-client-proof-provider';
+import { NodeZkConfigProvider } from '@midnightntwrk/midnight-js-node-zk-config-provider';
+import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
+import { inMemoryPrivateStateProvider } from '@midnightntwrk/testkit-js';
 import { type MidnightWalletProvider } from './wallet.js';
 import { type NetworkConfig } from './config.js';
 import { type ImpureCircuits } from '../contract/index.js';

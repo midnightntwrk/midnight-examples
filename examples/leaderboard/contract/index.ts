@@ -21,7 +21,7 @@
 // This file also runs in the browser (the API layer imports it), so it must not
 // import any `node:*` module. Node code that needs the absolute key directory
 // uses `zkConfigPath` from src/providers.ts.
-import { CompiledContract } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-js';
+import { CompiledContract } from '@midnightntwrk/midnight-js-protocol/v9/compact-js';
 import { Contract } from './managed/leaderboard/contract/index.js';
 import { witnesses } from './witnesses.js';
 

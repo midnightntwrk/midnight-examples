@@ -9,10 +9,10 @@ This file is template-owned. Its source is `packages/mnkit/templates/ui/AGENTS.m
 every generated UI gets an identical copy. Edit the template, then run
 `npm run new:ui -- --sync-all`.
 
-**Verified against:** `midnight-js-*` 5.0.1 (Ledger 9),
-`@midnight-ntwrk/dapp-connector-api` 4.0.1, Vite 6.4.5, vitest 5, React 19,
+**Verified against:** `midnight-js-*` 6.0.0 (Ledger 9),
+`@midnightntwrk/dapp-connector-api` 4.1.0, Vite 6.4.5, vitest 5, React 19,
 Node 22: typecheck, unit tests and build. The UIs have been tested in a
-browser with a wallet on Ledger 9; `VERIFIED.md` records which steps were
+browser with a wallet on Ledger 9 with Midnight.js 5, not yet with 6; `VERIFIED.md` records which steps were
 verified step by step (those entries predate Ledger 9).
 
 ## Quick recipe
@@ -305,15 +305,15 @@ battleship's `ShipForm`.
 
 ### 4. Pins (already set by the template; keep them)
 
-- **Exact versions:** `midnight-js-*` `5.0.1`,
+- **Exact versions:** `midnight-js-*` `6.0.0`,
   `@midnightntwrk/wallet-sdk-address-format` `4.0.1` and
-  `@midnight-ntwrk/dapp-connector-api` `4.0.1`.
+  `@midnightntwrk/dapp-connector-api` `4.1.0`.
 - **`@swc/core` `1.15.47` under `vite-plugin-top-level-await`** (an override
   in `toolchain.json`): the plugin's 1.6.0, the latest, fails the production
   build with ``missing field `type` `` on `@swc/core` 1.16.
 - **No separate runtime packages:** no direct `ledger-v9`, `compact-runtime` or
   `compact-js`. Import them via
-  `@midnight-ntwrk/midnight-js-protocol/{ledger,compact-runtime,compact-js}`.
+  `@midnightntwrk/midnight-js-protocol/{ledger,compact-runtime,compact-js}`.
 - **Vite:** `"vite": "6.4.5"`, matching the hoisted root Vite (see root
   `AGENTS.md`).
 - **Scripts:** only `copy:zk`, `dev`, `build`, `preview`, `typecheck` and
@@ -484,7 +484,7 @@ suites' DUST. Don't copy it into an example; extend the shared one.
   (private-party's `_secret`), the generic form offers a hex input for it.
   Replace that form. Keep the secret in private state and pass it from there,
   as the Node test does.
-- **compact-runtime 0.21 is async:** `initialState` and every circuit return
+- **compact-runtime 0.21+ is async:** `initialState` and every circuit return
   a Promise, and `createCircuitContext` takes one options object
   (`{ circuitId, contractAddress, coinPublicKeyOrZswapState, contractState,
   privateState }`). The query context and private state sit under
@@ -541,7 +541,7 @@ Run the checks in order, and report which ones you actually ran.
    - In the page console, run a circuit in memory (this proves WASM loads).
      The runtime isn't pre-bundled, so import it by its `/@id/` path:
      ```js
-     const rt = await import('/@id/@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime');
+     const rt = await import('/@id/@midnightntwrk/midnight-js-protocol/v9/compact-runtime');
      const m = await import('/src/midnight/contract.ts');
      const c = new m.Contract({});  // or the witnesses, via '/@fs/<abs path>/contract/witnesses.ts'
      const pk = '00'.repeat(32);

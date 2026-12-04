@@ -18,7 +18,7 @@
 // fetch() and decodes the state with the compiled contract's ledger().
 
 import { useState, useEffect, useCallback } from 'react';
-import { ContractState, fromHex } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import { ContractState, fromHex } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import { ledger } from '../../../contract/index';
 import { deriveState, type LeaderboardEntry } from '../../../api/index';
 

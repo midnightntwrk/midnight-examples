@@ -25,7 +25,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import { WebSocket } from 'ws';
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import pino from 'pino';
 import { firstValueFrom } from 'rxjs';
 

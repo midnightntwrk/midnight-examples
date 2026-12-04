@@ -22,7 +22,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { InitialAPI, ConnectedAPI } from '@midnight-ntwrk/dapp-connector-api';
+import type { InitialAPI, ConnectedAPI } from '@midnightntwrk/dapp-connector-api';
 import { useLeaderboard } from './hooks/useLeaderboard';
 import { BrowserLeaderboardManager } from './contexts/BrowserLeaderboardManager';
 import pino from 'pino';

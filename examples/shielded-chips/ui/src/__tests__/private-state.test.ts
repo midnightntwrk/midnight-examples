@@ -1,4 +1,4 @@
-import { sampleSigningKey } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import { sampleSigningKey } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // jsdom has no IndexedDB, so replace levelPrivateStateProvider with a fake
@@ -40,7 +40,7 @@ const levelPrivateStateProvider = vi.hoisted(() =>
     },
   ),
 );
-vi.mock("@midnight-ntwrk/midnight-js-level-private-state-provider", () => ({
+vi.mock("@midnightntwrk/midnight-js-level-private-state-provider", () => ({
   levelPrivateStateProvider,
 }));
 

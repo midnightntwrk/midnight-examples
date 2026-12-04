@@ -19,13 +19,13 @@ import {
   deployContract,
   submitCallTx,
   type DeployedContract,
-} from '@midnight-ntwrk/midnight-js-contracts';
+} from '@midnightntwrk/midnight-js-contracts';
 import {
   type ContractAddress,
   encodeCoinPublicKey,
   encodeRawTokenType,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { rawTokenType } from '@midnight-ntwrk/midnight-js-protocol/v9';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { rawTokenType } from '@midnightntwrk/midnight-js-protocol/v9';
 import { contractCoinMtIndex, freshCoin, type TxWithOutputs } from './coins.js';
 import pino from 'pino';
 
@@ -50,7 +50,7 @@ import {
   type QualifiedCoin,
   type RoulettePrivateState,
 } from '../../contract/witnesses.js';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { WebSocket } from 'ws';
 
 // Required for GraphQL subscriptions in Node.js

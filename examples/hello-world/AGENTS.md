@@ -1,7 +1,7 @@
 # AGENTS.md — hello-world
 
-**Verified against:** Compact language `0.28`, compiler `0.36.1`,
-`@midnight-ntwrk/midnight-js-*` `5.0.1` (Ledger 9), wallet SDK `2.0.1`
+**Verified against:** Compact language `0.29`, compiler `0.37.0`,
+`@midnightntwrk/midnight-js-*` `6.0.0` (Ledger 9), wallet SDK `2.0.1`
 (`@midnightntwrk/wallet-sdk`), Node 22.
 
 ## What it teaches
@@ -16,7 +16,7 @@ fund it.
 
 - `contract/hello-world.compact` — the contract source (committed).
 - `contract/index.ts` — re-exports the generated contract + `zkConfigPath`.
-- `src/` — TypeScript harness: `wallet.ts` (on `@midnight-ntwrk/testkit-js`
+- `src/` — TypeScript harness: `wallet.ts` (on `@midnightntwrk/testkit-js`
   and `@midnightntwrk/wallet-sdk`; saves wallet state to the repo-root
   `.wallet-state/`), `providers.ts`, `config.ts`, and `test/hw.test.ts`.
 - `scripts/wait-for-dust.ts` — waits for DUST to accrue before tests.

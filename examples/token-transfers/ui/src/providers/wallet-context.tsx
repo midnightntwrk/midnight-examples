@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { ConnectedAPI, InitialAPI } from "@midnight-ntwrk/dapp-connector-api";
+import type { ConnectedAPI, InitialAPI } from "@midnightntwrk/dapp-connector-api";
 import { errorMessage } from "@/lib/errors";
 import { storage } from "@/lib/storage";
 

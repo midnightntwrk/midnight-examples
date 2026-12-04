@@ -1,7 +1,7 @@
 # AGENTS.md — voting
 
-**Verified against:** Compact language `0.28`, compiler `0.36.1`,
-`@midnight-ntwrk/midnight-js-*` `5.0.1`, wallet SDK `2.0.1`, Node 22.
+**Verified against:** Compact language `0.29`, compiler `0.37.0`,
+`@midnightntwrk/midnight-js-*` `6.0.0`, wallet SDK `2.0.1`, Node 22.
 
 ## What it teaches
 
@@ -143,7 +143,7 @@ deploys with `contract/deploy-args.ts` and records the address in
   change.
 - The example imports only published `@midnight-ntwrk/*` packages, so its code
   can be copied out of the repo and installed. Its wallet harness is
-  `src/wallet.ts`, built on `@midnight-ntwrk/testkit-js`:
+  `src/wallet.ts`, built on `@midnightntwrk/testkit-js`:
   `MidnightWalletProvider`, `syncWallet`, the funding gate
   (`waitForDust`, `waitForNightThenDust`) and `resolveWallet(network, role)`,
   which reads `MIDNIGHT_<NETWORK>_<ROLE>_SEED` (or `_MNEMONIC`) from the

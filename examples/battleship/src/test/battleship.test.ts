@@ -21,9 +21,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import pino from 'pino';
-import { submitCallTx, deployContract } from '@midnight-ntwrk/midnight-js-contracts';
-import type { ContractAddress } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import { submitCallTx, deployContract } from '@midnightntwrk/midnight-js-contracts';
+import type { ContractAddress } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { getConfig } from '../config.js';
 import { MidnightWalletProvider, syncWallet, type WalletSecret, resolveWallet, waitForNightThenDust } from '../wallet.js';
 import { buildProviders, ledgerState, type BattleshipProviders } from '../providers.js';
@@ -40,7 +40,7 @@ import {
     Contract
 } from '../../contract/managed/battleship/contract/index.js';
 import { createBattlePrivateState } from '../../contract/witnesses.js';
-import type { FinalizedCallTxData } from '@midnight-ntwrk/midnight-js-contracts';
+import type { FinalizedCallTxData } from '@midnightntwrk/midnight-js-contracts';
 
 process.on('unhandledRejection', (reason, promise) => {
   console.error('UNHANDLED REJECTION:', reason);

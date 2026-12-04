@@ -9,7 +9,7 @@ import {
   createCircuitContext,
   createConstructorContext,
   dummyContractAddress,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { Contract } from "../midnight/contract";
 import { message$ } from "../midnight/hello-world-api";
 import type { HelloWorldProviders } from "../midnight/providers";

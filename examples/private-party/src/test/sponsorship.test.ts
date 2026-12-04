@@ -15,9 +15,9 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { createUnprovenCallTx, deployContract, submitCallTx, type DeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
-import { type ContractAddress } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import { createUnprovenCallTx, deployContract, submitCallTx, type DeployedContract } from '@midnightntwrk/midnight-js-contracts';
+import { type ContractAddress } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import pino from 'pino';
 
 import { getConfig } from '../config.js';

@@ -20,7 +20,7 @@
 // This file also runs in the browser (the UI imports it), so it must not import
 // any `node:*` module.
 import { type Ledger } from './managed/leaderboard/contract/index.js';
-import { type WitnessContext } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import { type WitnessContext } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 
 /**
  * The private state each player keeps in their own private-state store.

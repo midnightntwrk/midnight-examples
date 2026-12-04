@@ -1,7 +1,7 @@
 # AGENTS.md — battleship
 
-**Verified against:** Compact language `0.28`, compiler `0.36.1`,
-`@midnight-ntwrk/midnight-js-*` `5.0.1` (Ledger 9), wallet SDK `2.0.1`
+**Verified against:** Compact language `0.29`, compiler `0.37.0`,
+`@midnightntwrk/midnight-js-*` `6.0.0` (Ledger 9), wallet SDK `2.0.1`
 (`@midnightntwrk/wallet-sdk`), Node 22.
 
 ## What it teaches

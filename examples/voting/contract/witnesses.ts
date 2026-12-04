@@ -17,7 +17,7 @@
 // Compact cannot express. Each witness receives a WitnessContext and returns a
 // tuple [nextPrivateState, returnValue].
 import { type Ledger, type Witnesses, Vote } from './managed/voting/contract/index.js';
-import { type WitnessContext } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import { type WitnessContext } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 
 // One secret per participant: the admin's secret (whose hash is adminPk), or a
 // voter's secret (whose hash is the enrolled voter key, and from which the

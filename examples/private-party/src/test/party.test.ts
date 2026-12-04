@@ -15,8 +15,8 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { createUnprovenDeployTx, deployContract, submitCallTx, type DeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
-import { type ContractAddress, encodeUserAddress } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import { createUnprovenDeployTx, deployContract, submitCallTx, type DeployedContract } from '@midnightntwrk/midnight-js-contracts';
+import { type ContractAddress, encodeUserAddress } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import pino from 'pino';
 
 import { getConfig } from '../config.js';
@@ -30,8 +30,8 @@ import {
     zkConfigPath
 } from '../../contract/index.js';
 import { createPartyPrivateState } from '../../contract/witnesses.js'
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
-import type { FinalizedCallTxData, Ledger9UnsubmittedDeployTxData } from '@midnight-ntwrk/midnight-js-contracts';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
+import type { FinalizedCallTxData, Ledger9UnsubmittedDeployTxData } from '@midnightntwrk/midnight-js-contracts';
 import type { UnshieldedAddress } from '@midnightntwrk/wallet-sdk';
 
 const logger = pino({

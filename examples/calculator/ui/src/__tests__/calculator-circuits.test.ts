@@ -6,13 +6,13 @@
 // `evaluate` pre-check agrees with what the circuits accept and store.
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { firstValueFrom, from, toArray } from "rxjs";
-import type { FinalizedCallTxData } from "@midnight-ntwrk/midnight-js-contracts";
+import type { FinalizedCallTxData } from "@midnightntwrk/midnight-js-contracts";
 import {
   createCircuitContext,
   createConstructorContext,
   dummyContractAddress,
   type ChargedState,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { Contract, createInitialPrivateState, ledger } from "../midnight/contract";
 import {
   add,

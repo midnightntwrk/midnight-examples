@@ -14,7 +14,7 @@
 // Seed file: generated once by `npm run new:ui`, then yours to edit. The drift
 // check ignores it.
 import { afterEach, beforeAll, describe, expect, expectTypeOf, it, vi } from "vitest";
-import type { FinalizedCallTxData } from "@midnight-ntwrk/midnight-js-contracts";
+import type { FinalizedCallTxData } from "@midnightntwrk/midnight-js-contracts";
 import {
   createCircuitContext,
   createConstructorContext,
@@ -23,9 +23,9 @@ import {
   type CircuitContext,
   type ChargedState,
   type CircuitResults,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { ZswapOutput } from "@midnight-ntwrk/midnight-js-protocol/v9";
-import { toHex } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { ZswapOutput } from "@midnightntwrk/midnight-js-protocol/v9";
+import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { Contract as ChipsContract, ledger as chipsLedger } from "../../../contract/managed/chips/contract/index.js";
 import { chipsWitnesses, rememberEscrow, rouletteWitnesses } from "../../../contract/witnesses.js";
 import {

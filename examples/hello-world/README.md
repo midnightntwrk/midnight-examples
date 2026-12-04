@@ -29,7 +29,7 @@ code .
 ## Create the Compact Smart Contract
 
 ```compact
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 export ledger message: Opaque<"string">;
 
@@ -47,7 +47,7 @@ export circuit storeMessage(newMessage: Opaque<"string">): [] {
 Compiling transforms your Compact code into zero-knowledge circuits, generates cryptographic keys, 
 and creates TypeScript APIs and a JavaScript implementation for the contract to be used by DApps. 
 
-Compile it with compiler 0.36.1 (this runs `compact compile contract/hello-world.compact contract/managed/hello-world`):
+Compile it with compiler 0.37.0 (this runs `compact compile contract/hello-world.compact contract/managed/hello-world`):
 
 ```bash
 npm run compile
@@ -128,7 +128,7 @@ Hello World! You are now ready to explore [Tutorials](https://docs.midnight.netw
 
 ## Deploy Contract to Live Testnet
 
-The wallet is built with `@midnight-ntwrk/testkit-js`. On Preprod a new wallet's first sync takes about 6 minutes: it skips the Ledger 8 DUST history, which took over an hour to replay from genesis. The test waits up to 90 minutes between sync updates; set `MIDNIGHT_SYNC_TIMEOUT_MS` to change that.
+The wallet is built with `@midnightntwrk/testkit-js`. On Preprod a new wallet's first sync takes about 6 minutes: it skips the Ledger 8 DUST history, which took over an hour to replay from genesis. The test waits up to 90 minutes between sync updates; set `MIDNIGHT_SYNC_TIMEOUT_MS` to change that.
 
 To run the test script on Preview or Preprod:
 

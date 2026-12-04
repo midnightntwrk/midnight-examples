@@ -16,12 +16,12 @@ import {
   deployContract,
   findDeployedContract,
   type FoundContract,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 import {
   encodeCoinPublicKey,
   rawTokenType,
   type ContractAddress,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import {
   CompiledTokenTransfersContract,
   createInitialPrivateState,

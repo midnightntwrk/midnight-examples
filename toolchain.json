@@ -18,6 +18,19 @@
     "vitest": "5.0.4",
     "vite": "6.4.5"
   },
+  "examples": {
+    "$comment": "The examples' pins, where they differ from mnkit's (the top level, which mnkit scaffolds with). examples/*, examples/*/ui and templates/ui read compact and npm from here and everything else (node, npm CLI, images, networks, overrides) from the top level. mnkit, its templates and fixtures, and the mnkit-* runtime packages (packages/*) stay on the top level until mnkit moves. Midnight.js 6 is published only under @midnightntwrk; compact-runtime is still @midnight-ntwrk, the import compactc 0.37 emits.",
+    "compact": {
+      "compiler": "0.37.0",
+      "language": "0.29"
+    },
+    "npm": {
+      "midnight-js": "6.0.0",
+      "testkit-js": "6.0.0",
+      "dapp-connector-api": "4.1.0",
+      "compact-runtime": "0.22.0"
+    }
+  },
   "images": {
     "midnightntwrk/proof-server": "9.0.2",
     "midnightntwrk/indexer-standalone": "4.4.101",

@@ -40,15 +40,15 @@
 import {
   createUnprovenCallTx,
   type Ledger9CallTxOptionsWithPrivateStateId,
-} from '@midnight-ntwrk/midnight-js-contracts';
-import type { Contract } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-js/effect/Contract';
+} from '@midnightntwrk/midnight-js-contracts';
+import type { Contract } from '@midnightntwrk/midnight-js-protocol/v9/compact-js/effect/Contract';
 import {
   type Binding,
   type Proof,
   type SignatureEnabled,
   Transaction,
-} from '@midnight-ntwrk/midnight-js-protocol/v9';
-import { fromHex, toHex } from '@midnight-ntwrk/midnight-js-utils';
+} from '@midnightntwrk/midnight-js-protocol/v9';
+import { fromHex, toHex } from '@midnightntwrk/midnight-js-utils';
 import type { Logger } from 'pino';
 import type { PartyProviders } from './providers.js';
 import type { MidnightWalletProvider } from './wallet.js';
