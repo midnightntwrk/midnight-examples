@@ -50,7 +50,7 @@ import { xchacha20poly1305 } from '@noble/ciphers/chacha.js';
 import { hkdf } from '@noble/hashes/hkdf.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { randomBytes } from '@noble/hashes/utils.js';
-import { fromHex, toHex } from '@midnight-ntwrk/midnight-js-utils';
+import { fromHex, toHex } from '@midnightntwrk/midnight-js-utils';
 import { pureCircuits, Vote } from '../contract/managed/voting/contract/index.js';
 
 export { Vote };

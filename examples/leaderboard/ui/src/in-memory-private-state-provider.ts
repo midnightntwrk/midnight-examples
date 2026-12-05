@@ -19,9 +19,9 @@
 // in localStorage by BrowserLeaderboardManager, so a page reload rebuilds this
 // state from it.
 
-import type { ContractAddress, SigningKey } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import type { ContractPrivateStates, PrivateStateId, PrivateStateProvider } from '@midnight-ntwrk/midnight-js-types';
-import { assertIsContractAddress } from '@midnight-ntwrk/midnight-js-utils';
+import type { ContractAddress, SigningKey } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import type { ContractPrivateStates, PrivateStateId, PrivateStateProvider } from '@midnightntwrk/midnight-js-types';
+import { assertIsContractAddress } from '@midnightntwrk/midnight-js-utils';
 
 export const inMemoryPrivateStateProvider = <PSI extends PrivateStateId, PS = unknown>(): PrivateStateProvider<PSI, PS> => {
   const states = new Map<ContractAddress, Map<PSI, PS>>();

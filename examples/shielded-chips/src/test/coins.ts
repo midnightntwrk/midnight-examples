@@ -42,9 +42,9 @@ import {
   encodeCoinPublicKey,
   encodeRawTokenType,
   encodeShieldedCoinInfo,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { createShieldedCoinInfo, rawTokenType, Transaction, ZswapOutput } from '@midnight-ntwrk/midnight-js-protocol/v9';
-import type { LedgerTransaction } from '@midnight-ntwrk/midnight-js-types';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { createShieldedCoinInfo, rawTokenType, Transaction, ZswapOutput } from '@midnightntwrk/midnight-js-protocol/v9';
+import type { LedgerTransaction } from '@midnightntwrk/midnight-js-types';
 
 /** A coin as a circuit takes it: Compact's `ShieldedCoinInfo`. */
 export type ShieldedCoinArg = { nonce: Uint8Array; color: Uint8Array; value: bigint };

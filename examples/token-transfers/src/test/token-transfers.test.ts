@@ -19,14 +19,14 @@ import {
   deployContract,
   submitCallTx,
   type DeployedContract,
-} from '@midnight-ntwrk/midnight-js-contracts';
+} from '@midnightntwrk/midnight-js-contracts';
 import {
   type ContractAddress,
   encodeUserAddress,
   encodeCoinPublicKey,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { SucceedEntirely } from '@midnight-ntwrk/midnight-js-types';
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { SucceedEntirely } from '@midnightntwrk/midnight-js-types';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { firstValueFrom } from 'rxjs';
 import pino from 'pino';
 

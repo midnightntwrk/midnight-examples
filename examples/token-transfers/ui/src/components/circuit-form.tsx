@@ -16,7 +16,7 @@ import { useContext, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toHex } from "@midnight-ntwrk/midnight-js-utils";
+import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { walletCoinPublicKey, walletUserAddress } from "@/lib/addresses";
 import { defaultText, parseArgs, type ArgSpec } from "@/lib/circuit-args";
 import { describeCoin, recordCoins, removeCoin, useCoinBook } from "@/lib/coin-book";

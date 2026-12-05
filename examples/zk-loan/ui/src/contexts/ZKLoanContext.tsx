@@ -6,8 +6,8 @@ import {
   type SigningKey,
   transientHash,
   CompactTypeBytes,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import * as ledger from '@midnight-ntwrk/midnight-js-protocol/v9';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import * as ledger from '@midnightntwrk/midnight-js-protocol/v9';
 import {
   BehaviorSubject,
   type Observable,
@@ -27,7 +27,7 @@ import {
   type InitialAPI,
   type ConnectedAPI,
   type Configuration,
-} from '@midnight-ntwrk/dapp-connector-api';
+} from '@midnightntwrk/dapp-connector-api';
 import {
   createLedger9MidnightProvider,
   createLedger9WalletProvider,
@@ -35,15 +35,15 @@ import {
   type ContractStateRead,
   type LedgerTransaction,
   type ZKConfigProvider,
-} from '@midnight-ntwrk/midnight-js-types';
-import { assertIsContractAddress } from '@midnight-ntwrk/midnight-js-utils';
-import { FetchZkConfigProvider } from '@midnight-ntwrk/midnight-js-fetch-zk-config-provider';
-import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
+} from '@midnightntwrk/midnight-js-types';
+import { assertIsContractAddress } from '@midnightntwrk/midnight-js-utils';
+import { FetchZkConfigProvider } from '@midnightntwrk/midnight-js-fetch-zk-config-provider';
+import { httpClientProofProvider } from '@midnightntwrk/midnight-js-http-client-proof-provider';
+import { indexerPublicDataProvider } from '@midnightntwrk/midnight-js-indexer-public-data-provider';
 import { MidnightBech32m, ShieldedAddress } from '@midnightntwrk/wallet-sdk-address-format';
-import { deployContract, findDeployedContract, submitCallTx } from '@midnight-ntwrk/midnight-js-contracts';
-import { type NetworkId, type PrivateStateProvider } from '@midnight-ntwrk/midnight-js-types';
-import { CompiledContract } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-js';
+import { deployContract, findDeployedContract, submitCallTx } from '@midnightntwrk/midnight-js-contracts';
+import { type NetworkId, type PrivateStateProvider } from '@midnightntwrk/midnight-js-types';
+import { CompiledContract } from '@midnightntwrk/midnight-js-protocol/v9/compact-js';
 // The contract is imported straight from the example's compiler output and
 // witnesses, not via ../../contract/index.ts: that module resolves its key
 // directory with node:path, which does not exist in the browser. Here the keys

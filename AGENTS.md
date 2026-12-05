@@ -55,8 +55,8 @@ npm run pipeline -- <name> [--json]     # run the next scripts and gates; prints
 npm run pipeline -- <name> --spec <card.md>  # no example yet: scaffold from a reviewed card (Reviewed-by line), then the gates
 npm run pipeline -- <name> --wait-devnet  # block until the background devnet run finishes
 npm run new:ui <name>                   # phase 2: scaffold its browser UI (after the in-memory gate passes)
-npm run new:ui -- <name> --check        # template-owned UI files still match packages/mnkit/templates/ui
-npm run new:ui -- --sync-all            # after editing packages/mnkit/templates/ui: sync every UI (+ npm install)
+npm run new:ui -- <name> --check        # template-owned UI files still match templates/ui
+npm run new:ui -- --sync-all            # after editing templates/ui: sync every UI (+ npm install)
 npm run new:ui -- --check-all           # CI's drift check for every UI, plus the lockfile check
 npm run fund:wallet <mn_dust_…> [mn_addr_…]  # local devnet: DUST (and NIGHT) for a browser wallet
 ```
@@ -149,10 +149,10 @@ for a newcomer is the [Learning path](README.md#learning-path) in the root READM
 - A browser frontend is **phase 2**: after the in-memory gate (`typecheck`,
   `test:sim`, `npm run spec:lint`), run `npm run new:ui <name>` (or let
   `npm run pipeline <name>` do it); never hand-copy another UI. Use-case code
-  goes in the seed files only, generic changes in `packages/mnkit/templates/ui/`
+  goes in the seed files only, generic changes in `templates/ui/`
   (then `--sync`), and checks CI can't run in `ui/verification.json`. The devnet
   must pass before the UI is called done. Details:
-  `packages/mnkit/templates/ui/AGENTS.md` (every UI's `ui/AGENTS.md`).
+  `templates/ui/AGENTS.md` (every UI's `ui/AGENTS.md`).
 - The scripted generation pipeline (prompt → SPEC → scaffold → contract →
   derive → witnesses and tests → `new:ui` and UI code, with the devnet in the
   background → serve), with each step's gate and fix loop, is in

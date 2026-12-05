@@ -19,20 +19,20 @@
 
 import { LeaderboardAPI, type LeaderboardCircuitKeys, type LeaderboardProviders } from '../../../api/index';
 import { type LeaderboardPrivateState } from '../../../contract/index';
-import { type ContractAddress, fromHex, toHex } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import * as ledger from '@midnight-ntwrk/midnight-js-protocol/v9';
+import { type ContractAddress, fromHex, toHex } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import * as ledger from '@midnightntwrk/midnight-js-protocol/v9';
 import { BehaviorSubject, catchError, concatMap, filter, firstValueFrom, interval, map, type Observable, take, throwError, timeout } from 'rxjs';
 import { type Logger } from 'pino';
-import { type ConnectedAPI, type InitialAPI } from '@midnight-ntwrk/dapp-connector-api';
-import { FetchZkConfigProvider } from '@midnight-ntwrk/midnight-js-fetch-zk-config-provider';
-import { dappConnectorProofProvider } from '@midnight-ntwrk/midnight-js-dapp-connector-proof-provider';
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
+import { type ConnectedAPI, type InitialAPI } from '@midnightntwrk/dapp-connector-api';
+import { FetchZkConfigProvider } from '@midnightntwrk/midnight-js-fetch-zk-config-provider';
+import { dappConnectorProofProvider } from '@midnightntwrk/midnight-js-dapp-connector-proof-provider';
+import { indexerPublicDataProvider } from '@midnightntwrk/midnight-js-indexer-public-data-provider';
 import {
   createLedger9MidnightProvider,
   createLedger9WalletProvider,
   type LedgerTransaction,
   type NetworkId,
-} from '@midnight-ntwrk/midnight-js-types';
+} from '@midnightntwrk/midnight-js-types';
 import semver from 'semver';
 import { inMemoryPrivateStateProvider } from '../in-memory-private-state-provider';
 

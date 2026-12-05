@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toHex, fromHex } from '@midnight-ntwrk/midnight-js-utils';
+import { toHex, fromHex } from '@midnightntwrk/midnight-js-utils';
 import { newAdminEncryptionKeys, newSecretKey } from './crypto.js';
 
 export const keysDir = (): string =>

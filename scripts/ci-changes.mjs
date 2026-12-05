@@ -51,7 +51,7 @@ const SHARED = new Set([
   'packages/mnkit/src/lib/template.mjs',
 ]);
 
-const UI_PREFIXES = ['packages/mnkit/templates/ui/', 'packages/mnkit/src/lib/', 'scripts/lib/'];
+const UI_PREFIXES = ['templates/ui/', 'packages/mnkit/templates/ui/', 'packages/mnkit/src/lib/', 'scripts/lib/'];
 const UI_FILES = new Set(['scripts/new-ui.mjs']);
 const MNKIT_PREFIXES = ['packages/', 'scripts/lib/'];
 const MNKIT_FILES = new Set(['scripts/mnkit-e2e.sh', 'scripts/pack-extras.mjs']);

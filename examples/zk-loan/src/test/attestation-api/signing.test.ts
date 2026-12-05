@@ -19,7 +19,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { sign, generateKeyPair, signCreditData } from '../../../attestation-api/signing.js';
-import { ecMulGenerator, ecMul, ecAdd } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import { ecMulGenerator, ecMul, ecAdd } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import { pureCircuits } from '../../../contract/index.js';
 
 const JUBJUB_ORDER = 6554484396890773809930967563523245729705921265872317281365359162392183254199n;

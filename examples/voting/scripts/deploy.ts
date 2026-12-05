@@ -39,9 +39,9 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 import { WebSocket } from 'ws';
 import pino from 'pino';
-import { validatePassword } from '@midnight-ntwrk/midnight-js-utils';
-import { deployContract, type DeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import { validatePassword } from '@midnightntwrk/midnight-js-utils';
+import { deployContract, type DeployedContract } from '@midnightntwrk/midnight-js-contracts';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import {
   MidnightWalletProvider,
   resolveWallet,
