@@ -18,7 +18,7 @@
 // @if standalone
 // Template-owned: `mnkit upgrade` replaces this file unless you have edited it.
 // @endif
-import type { ConnectedAPI } from "@midnight-ntwrk/dapp-connector-api";
+import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   MidnightBech32m,
   ShieldedCoinPublicKey,

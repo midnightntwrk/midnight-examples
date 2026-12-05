@@ -1,6 +1,6 @@
 {
   "name": "mnkit",
-  "version": "0.2.0-rc.2",
+  "version": "0.2.0-rc.3",
   "type": "module",
   "description": "Write your Midnight contract; mnkit writes everything around it: scaffold a project, then derive witness stubs, constructor args and test skeletons from the compiled contract.",
   "license": "Apache-2.0",
@@ -33,6 +33,6 @@
   },
   "devDependencies": {
     "vite": "6.4.5",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }

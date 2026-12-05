@@ -8,8 +8,8 @@ import {
   deployContract,
   findDeployedContract,
   type FoundContract,
-} from "@midnight-ntwrk/midnight-js-contracts";
-import type { ContractAddress } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-contracts";
+import type { ContractAddress } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 // @if ledger
 import { map, type Observable } from "rxjs";
 // @endif

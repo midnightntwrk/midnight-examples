@@ -6,7 +6,7 @@
 // MidnightWalletProvider methods), so every generated UI shares one
 // `npm run fund:wallet` instead of each example copying it.
 
-import { nativeToken } from '@midnight-ntwrk/midnight-js-protocol/v9';
+import { nativeToken } from '@midnightntwrk/midnight-js-protocol/v9';
 import type { DustAddress, UnshieldedAddress } from '@midnightntwrk/wallet-sdk';
 import type { AssembledWallet } from './fast-wallet.js';
 

@@ -5,8 +5,8 @@ import {
   encodeCoinPublicKey,
   encodeRawTokenType,
   sampleContractAddress,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { rawTokenType, ZswapOutput } from '@midnight-ntwrk/midnight-js-protocol/v9';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { rawTokenType, ZswapOutput } from '@midnightntwrk/midnight-js-protocol/v9';
 
 import {
   type CoinWallet,

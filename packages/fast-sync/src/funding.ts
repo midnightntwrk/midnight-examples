@@ -12,8 +12,8 @@
 // Lifted from examples/hello-world's test suite, which was the only place in
 // the repo that did this, and generalized with `registerDust` for Dave.
 
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
-import { unshieldedToken } from '@midnight-ntwrk/midnight-js-protocol/v9';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
+import { unshieldedToken } from '@midnightntwrk/midnight-js-protocol/v9';
 import type { FacadeState, UnshieldedKeystore, WalletFacade } from '@midnightntwrk/wallet-sdk';
 import * as Rx from 'rxjs';
 import type { Logger } from 'pino';

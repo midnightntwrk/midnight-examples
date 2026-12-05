@@ -28,8 +28,8 @@ An mnkit project already has these. Anywhere else, add the peer and these
 }
 ```
 
-midnight-js-protocol 5.0.1 pins these at these versions today, but
-compact-runtime 0.21.0 asks for `onchain-runtime-v4` `^4.0.0-rc.3`. The
+midnight-js-protocol 6.0.0 pins these at these versions today, but
+compact-runtime 0.22.0 asks for `onchain-runtime-v4` `^4.0.2`. The
 overrides keep a later release, which mnkit doesn't test, out of your tree.
 
 Apache-2.0. Source: [midnight-examples/packages/coins](https://github.com/midnightntwrk/midnight-examples/tree/main/packages/coins).

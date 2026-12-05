@@ -74,7 +74,7 @@ const MODE_FILES = {
   // The repo has one root `npm run fund:wallet` for every example.
   monorepo: { skip: ['gitignore', 'tsconfig.standalone.json', path.join('scripts', 'fund-wallet.ts')] },
   // A monorepo example carries its own wallet, sim and coin helpers, so it
-  // imports only published @midnight-ntwrk packages. A standalone project gets
+  // imports only published Midnight SDK packages. A standalone project gets
   // them from the mnkit runtime packages instead.
   standalone: {
     skip: [
