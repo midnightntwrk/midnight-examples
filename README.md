@@ -80,25 +80,33 @@ version changes happen in a coordinated pass. The pins live in
 `npm run toolchain:check`, which fails until this table, `ci.yaml`, `.nvmrc`, every
 `compose.yml`, `package.json` and contract pragma agree.
 
+The examples are a step ahead of mnkit: they build with the pins in
+`toolchain.json`'s `examples` section, while mnkit, its templates and the
+`mnkit-*` runtime packages stay on the top-level pins (the two `mnkit:` rows)
+until mnkit moves.
+
 | Component | Version |
 |---|---|
-| Compact language (`pragma`) | `0.28` |
-| Compact compiler (`setup-compact-action`) | `0.36.1` |
-| `@midnight-ntwrk/midnight-js-*` | `5.0.1` |
-| `@midnight-ntwrk/testkit-js` | `5.0.1` |
+| Compact language (`pragma`) | `0.29` |
+| Compact compiler (`setup-compact-action`) | `0.37.0` |
+| `@midnightntwrk/midnight-js-*` | `6.0.0` |
+| `@midnightntwrk/testkit-js` | `6.0.0` |
+| `@midnight-ntwrk/compact-runtime` | `0.22.0` |
 | wallet SDK | `2.0.1` |
 | Node.js | `22` (see `.nvmrc`) |
-| npm | `11.21.0` (CI; `11.10.0` or newer locally) |
+| npm | `11.21.0` (CI; `11.17.0` or newer locally) |
 | Vitest | `5.0.4` |
 | Vite | `6.4.5` |
 | Compact CLI (`compact`) | `0.5.3` |
-| `@midnight-ntwrk/dapp-connector-api` | `4.0.1` |
+| `@midnightntwrk/dapp-connector-api` | `4.1.0` |
 | proof server image | `9.0.2` |
 | node image (local devnet) | `2.1.101` |
 | indexer image (local devnet) | `4.4.101` |
+| mnkit: Compact compiler | `0.36.1` |
+| mnkit: `@midnight-ntwrk/midnight-js-*` | `5.0.1` |
 
-`npm run toolchain:check` compares this table's compiler, language, SDK, Node,
-npm, Vitest and Vite rows with `toolchain.json`, and the image pins with every
+`npm run toolchain:check` compares this table's compiler, language, SDK,
+runtime, DApp connector, Node, npm, Vitest and Vite rows with `toolchain.json`, and the image pins with every
 `compose.yml`. The other rows are copied from `toolchain.json` by hand. In
 `package.json` files it enforces only the Midnight (`@midnight-ntwrk/*`,
 `@midnightntwrk/*`) pins. Vitest, Vite and other third-party versions are the
@@ -107,7 +115,7 @@ baseline new projects start from, and Dependabot may move them ahead.
 ## Prerequisites
 
 - **Node.js 22** (`nvm use`).
-- **npm 11.10 or newer.** Node 22 bundles npm 10. It can `npm ci` this
+- **npm 11.17 or newer.** Node 22 bundles npm 10. It can `npm ci` this
   lockfile, but it silently ignores the 7-day release-age gate in `.npmrc`,
   and its `npm install` strips the lockfile's `libc` entries:
   `npm install -g npm@11`. (`package.json` `devEngines` warns on an older npm,
@@ -125,7 +133,7 @@ them as its own options: `npm run new:ui -- <name> --check`.
 
 ```bash
 nvm use                 # Node 22
-npm install -g npm@11   # npm 11.10 or newer
+npm install -g npm@11   # npm 11.17 or newer
 npm ci                  # one lockfile for the whole workspace; also builds packages/*
 npm run compile         # compile every example's contracts (parallel, several minutes)
 ```
@@ -260,12 +268,15 @@ The same rule applies here: run one suite at a time.
   copies `packages/mnkit/templates/example/` into `examples/<name>`, wires the
   harness, and registers the example in the CI matrix and the docs tables. You
   then only write the `.compact` contract and the test bodies. See
-  `packages/mnkit/templates/example/`.
+  `packages/mnkit/templates/example/`. Until mnkit moves, the scaffold is on
+  mnkit's pins (compiler 0.36.1, `@midnight-ntwrk/midnight-js-*` 5.0.1): move it
+  to the `examples` pins before `npm run toolchain:check` will pass.
 - **Add a browser UI with `npm run new:ui <name>`** once the contract compiles and
-  its tests pass. It renders `packages/mnkit/templates/ui/` into `examples/<name>/ui`, deriving
+  its tests pass. It renders `templates/ui/` (the examples' copy of mnkit's UI
+  template, a Midnight.js version ahead) into `examples/<name>/ui`, deriving
   circuits, witnesses and ledger fields from the compiled contract, so the UI
   typechecks, tests and builds before any use-case code is written. See
-  `packages/mnkit/templates/ui/AGENTS.md` (copied into every generated UI).
+  `templates/ui/AGENTS.md` (copied into every generated UI).
 - The scripted generation pipeline (prompt, scaffold, generate, devnet test, UI
   generator, UI code, serve) is drawn in [`docs/generation-flow.md`](./docs/generation-flow.md).
 - The `.compact` **source is committed** (only generated `contract/managed/` output is

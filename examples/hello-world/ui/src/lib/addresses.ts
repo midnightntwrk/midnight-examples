@@ -13,7 +13,7 @@
 //
 // Template-owned: edit packages/mnkit/templates/ui/src/lib/addresses.ts, then
 // `npm run new:ui -- --sync-all`.
-import type { ConnectedAPI } from "@midnight-ntwrk/dapp-connector-api";
+import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   MidnightBech32m,
   ShieldedCoinPublicKey,

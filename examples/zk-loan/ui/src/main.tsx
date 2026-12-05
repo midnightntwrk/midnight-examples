@@ -3,12 +3,12 @@ import './globals';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { ThemeProvider, CssBaseline } from '@mui/material';
-import { type NetworkId } from '@midnight-ntwrk/midnight-js-types';
+import { type NetworkId } from '@midnightntwrk/midnight-js-types';
 import * as pino from 'pino';
 import App from './App';
 import { theme } from './config/theme';
 import { ZKLoanProvider } from './contexts';
-import '@midnight-ntwrk/dapp-connector-api';
+import '@midnightntwrk/dapp-connector-api';
 
 // Upstream read these from a committed .env.preprod; this repo never tracks
 // .env.<network> files, so the defaults are inline and the shell can override.

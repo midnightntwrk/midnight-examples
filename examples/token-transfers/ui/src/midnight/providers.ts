@@ -11,30 +11,30 @@
 //   privateStateProvider  LevelDB (disk)                LevelDB on IndexedDB, or in-memory (./private-state.ts)
 //   walletProvider        wallet-sdk WalletFacade       the wallet, via the DApp Connector API
 //   midnightProvider      wallet-sdk WalletFacade       the wallet, via the DApp Connector API
-import type { ConnectedAPI } from "@midnight-ntwrk/dapp-connector-api";
-import { dappConnectorProofProvider } from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
+import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
+import { dappConnectorProofProvider } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 import {
   CostModel,
   Transaction,
   type FinalizedTransaction,
-} from "@midnight-ntwrk/midnight-js-protocol/v9";
-import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9";
+import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import {
   createLedger9MidnightProvider,
   createLedger9WalletProvider,
   type ContractStateRead,
   type MidnightProviders,
   type ProofProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import {
   fromHex,
   parseCoinPublicKeyToHex,
   parseEncPublicKeyToHex,
   toHex,
-} from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-utils";
 import {
   PRIVATE_STATE_ID,
   PRIVATE_STATE_STORAGE,

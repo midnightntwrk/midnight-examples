@@ -20,9 +20,9 @@
 // providers and passes them in.
 //
 // This file must not import any `node:*` module.
-import { type ContractAddress, ContractState } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { type ContractStateRead } from '@midnight-ntwrk/midnight-js-types';
-import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { type ContractAddress, ContractState } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { type ContractStateRead } from '@midnightntwrk/midnight-js-types';
+import { deployContract, findDeployedContract } from '@midnightntwrk/midnight-js-contracts';
 import { type Logger } from 'pino';
 import { map, type Observable } from 'rxjs';
 import {

@@ -32,8 +32,8 @@ import {
   findDeployedContract,
   submitCallTx,
   type FoundContract,
-} from "@midnight-ntwrk/midnight-js-contracts";
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+} from "@midnightntwrk/midnight-js-contracts";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import {
   CompactTypeBytes,
   CompactTypeVector,
@@ -43,15 +43,15 @@ import {
   persistentHash,
   rawTokenType,
   type ContractAddress,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import {
   createShieldedCoinInfo,
   Transaction,
   ZswapOutput,
   type ShieldedCoinInfo,
-} from "@midnight-ntwrk/midnight-js-protocol/v9";
-import type { Ledger9FinalizedTxData } from "@midnight-ntwrk/midnight-js-types";
-import { toHex } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-protocol/v9";
+import type { Ledger9FinalizedTxData } from "@midnightntwrk/midnight-js-types";
+import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { MidnightBech32m, ShieldedAddress } from "@midnightntwrk/wallet-sdk-address-format";
 import { map, type Observable } from "rxjs";
 import {

@@ -1,8 +1,8 @@
 # AGENTS.md — leaderboard
 
-**Verified against:** Compact language `0.28`, compiler `0.36.1`,
-`@midnight-ntwrk/midnight-js-*` `5.0.1`, `@midnightntwrk/wallet-sdk` `2.0.1`,
-DApp Connector API `4.0.1`, Node 22.
+**Verified against:** Compact language `0.29`, compiler `0.37.0`,
+`@midnightntwrk/midnight-js-*` `6.0.0`, `@midnightntwrk/wallet-sdk` `2.0.1`,
+DApp Connector API `4.1.0`, Node 22.
 
 ## What it teaches
 

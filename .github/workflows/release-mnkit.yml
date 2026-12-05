@@ -96,7 +96,7 @@ jobs:
           fi
 
       - name: Install dependencies (builds the runtime packages)
-        # npm 11 for the repo (its lockfile and .npmrc need 11.10+), through npx: Node's own npm
+        # npm 11 for the repo (its lockfile and .npmrc need 11.17+), through npx: Node's own npm
         # stays on PATH, and mnkit-e2e.sh runs the scaffolded projects with it, as users do.
         run: npx --yes npm@11.21.0 ci
 

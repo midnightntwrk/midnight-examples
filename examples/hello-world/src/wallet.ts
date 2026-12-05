@@ -1,5 +1,5 @@
 // The test wallet, built from the published Midnight SDK packages only:
-// @midnight-ntwrk/testkit-js supplies the wallet provider and sync helper, and
+// @midnightntwrk/testkit-js supplies the wallet provider and sync helper, and
 // @midnightntwrk/wallet-sdk the wallet itself.
 //
 // A new wallet's first sync takes seconds on a local devnet and about 6 minutes
@@ -10,7 +10,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { unshieldedToken } from '@midnight-ntwrk/midnight-js-protocol/v9';
+import { unshieldedToken } from '@midnightntwrk/midnight-js-protocol/v9';
 import {
   DEFAULT_DUST_OPTIONS,
   type EnvironmentConfiguration,
@@ -18,7 +18,7 @@ import {
   MidnightWalletProvider,
   logger as testkitLogger,
   syncWallet as testkitSyncWallet,
-} from '@midnight-ntwrk/testkit-js';
+} from '@midnightntwrk/testkit-js';
 import {
   DustWallet,
   type FacadeState,

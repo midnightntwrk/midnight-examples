@@ -21,14 +21,14 @@ import {
   deployContract,
   findDeployedContract,
   type FoundContract,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 import {
   CompactTypeBytes,
   CompactTypeVector,
   persistentCommit,
   persistentHash,
   type ContractAddress,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { map, type Observable } from "rxjs";
 import type { UserAddressValue } from "@/lib/addresses";
 import {

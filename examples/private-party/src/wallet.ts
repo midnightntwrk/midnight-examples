@@ -29,13 +29,13 @@ import {
   nativeToken,
   unshieldedToken,
   ZswapSecretKeys,
-} from '@midnight-ntwrk/midnight-js-protocol/v9';
+} from '@midnightntwrk/midnight-js-protocol/v9';
 import {
   LedgerTransaction,
   type Ledger9WalletProvider,
   type TransactionAnswer,
-} from '@midnight-ntwrk/midnight-js-types';
-import { ttlOneHour } from '@midnight-ntwrk/midnight-js-utils';
+} from '@midnightntwrk/midnight-js-types';
+import { ttlOneHour } from '@midnightntwrk/midnight-js-utils';
 import {
   DefaultForkSchedule,
   ProtocolVersion,
@@ -57,7 +57,7 @@ import {
   type EnvironmentConfiguration,
   FluentWalletBuilder,
   logger as testkitLogger,
-} from '@midnight-ntwrk/testkit-js';
+} from '@midnightntwrk/testkit-js';
 import * as Rx from 'rxjs';
 import type { Logger } from 'pino';
 

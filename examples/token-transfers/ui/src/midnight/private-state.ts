@@ -8,9 +8,9 @@
 //                 under a passphrase the user types each session. Needed
 //                 when losing private state locks the user out (a secret key
 //                 that is their on-chain identity, a commitment's randomness).
-import type { ContractPrivateStates, PrivateStateProvider } from "@midnight-ntwrk/midnight-js-types";
-import type { ContractAddress, SigningKey } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { assertIsContractAddress } from "@midnight-ntwrk/midnight-js-utils";
+import type { ContractPrivateStates, PrivateStateProvider } from "@midnightntwrk/midnight-js-types";
+import type { ContractAddress, SigningKey } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { assertIsContractAddress } from "@midnightntwrk/midnight-js-utils";
 
 export type PrivateStateStorage = "memory" | "persistent";
 
@@ -40,7 +40,7 @@ export class WrongPassphraseError extends Error {
 }
 
 /**
- * Encrypted IndexedDB private state, via @midnight-ntwrk/midnight-js-level-private-state-provider
+ * Encrypted IndexedDB private state, via @midnightntwrk/midnight-js-level-private-state-provider
  * (the same provider the Node harness uses; `level` resolves to `browser-level`
  * in the browser build).
  *
@@ -59,7 +59,7 @@ export async function persistentPrivateStateProvider<PSI extends string, PS>(opt
   passphrase: string;
 }): Promise<PrivateStateProvider<PSI, PS>> {
   const { levelPrivateStateProvider } = await import(
-    "@midnight-ntwrk/midnight-js-level-private-state-provider"
+    "@midnightntwrk/midnight-js-level-private-state-provider"
   );
   const provider = levelPrivateStateProvider<PSI, PS>({
     midnightDbName: PERSISTENT_DB_NAME,

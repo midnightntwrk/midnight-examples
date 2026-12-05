@@ -1,7 +1,7 @@
 # AGENTS.md — private-tip-jar
 
-**Verified against:** Compact language `0.28`, compiler `0.36.1`,
-`@midnight-ntwrk/midnight-js-*` `5.0.1` (Ledger 9), wallet SDK `2.0.1`
+**Verified against:** Compact language `0.29`, compiler `0.37.0`,
+`@midnightntwrk/midnight-js-*` `6.0.0` (Ledger 9), wallet SDK `2.0.1`
 (`@midnightntwrk/wallet-sdk`), Node 22.
 
 ## What it teaches
@@ -143,7 +143,7 @@ npm run env:down
 - The circuit-id union in `src/providers.ts` is derived from the compiled
   contract (`keyof ImpureCircuits`), so it never needs editing when circuits
   change.
-- `src/wallet.ts` is the wallet harness, built on `@midnight-ntwrk/testkit-js`
+- `src/wallet.ts` is the wallet harness, built on `@midnightntwrk/testkit-js`
   and `@midnightntwrk/wallet-sdk`, so the example imports only published
   Midnight SDK packages. The test resolves its wallet with
   `resolveWallet(network, role)` from it, which reads the repo-root

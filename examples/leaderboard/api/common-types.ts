@@ -17,8 +17,8 @@
 //
 // This file also runs in the browser (the UI imports it), so it must not import
 // any `node:*` module.
-import { type MidnightProviders } from '@midnight-ntwrk/midnight-js-types';
-import { type FoundContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { type MidnightProviders } from '@midnightntwrk/midnight-js-types';
+import { type FoundContract } from '@midnightntwrk/midnight-js-contracts';
 import { type Contract, type ImpureCircuits, type LeaderboardPrivateState } from '../contract/index.js';
 
 export const leaderboardPrivateStateKey = 'leaderboardPrivateState';

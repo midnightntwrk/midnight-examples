@@ -19,7 +19,7 @@
 // the first tx fails with Wallet.InsufficientFunds. This script improves the CI workflow.
 
 import pino from 'pino';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { getConfig } from '../src/config.js';
 import { buildWallet, LOCAL_SEEDS, syncWallet, waitForDust } from '../src/wallet.js';
 
