@@ -22,7 +22,7 @@
 // work is fundWallet (src/fund-wallet.ts), which explains how it funds.
 
 import pino from 'pino';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { getConfig } from '../src/config.js';
 import { fundWallet } from '../src/fund-wallet.js';
 

@@ -64,7 +64,7 @@ function olderProject() {
   setManifest(dir, (m) => ({ ...m, files: { ...m.files, 'compose.yml': fileHash(compose) } }));
   const pkg = JSON.parse(read(dir, 'package.json'));
   for (const p of Object.keys(pkg.dependencies)) {
-    if (p.startsWith('@midnight-ntwrk/midnight-js-')) pkg.dependencies[p] = OLD_TC.npm['midnight-js'];
+    if (p.startsWith('@midnightntwrk/midnight-js-')) pkg.dependencies[p] = OLD_TC.npm['midnight-js'];
   }
   pkg.devDependencies.vitest = `^${OLD_TC.npm.vitest}`;
   write(dir, 'package.json', `${JSON.stringify(pkg, null, 2)}\n`);
@@ -109,10 +109,10 @@ describe('mnkit upgrade', () => {
     const [root] = plan.packages;
     expect(root.changes).toEqual(
       expect.arrayContaining([
-        `dependencies: @midnight-ntwrk/midnight-js-contracts 4.1.0 → ${tc.npm['midnight-js']}`,
+        `dependencies: @midnightntwrk/midnight-js-contracts 4.1.0 → ${tc.npm['midnight-js']}`,
         `dependencies: @midnightntwrk/mnkit-wallet ^0.0.9 → ^${VERSION}`,
         `devDependencies: mnkit ^0.0.9 → ^${VERSION}`,
-        'devDependencies: vitest ^5.0.0 → ^5.0.4',
+        `devDependencies: vitest ^5.0.0 → ^${tc.npm.vitest}`,
         'overrides: vite-plugin-top-level-await → {"@swc/core":"1.15.47","uuid":"11.1.1"}',
       ]),
     );
@@ -127,7 +127,7 @@ describe('mnkit upgrade', () => {
     const after = JSON.parse(read(dir, 'package.json'));
     expect(after.dependencies['left-pad']).toBe('^1.3.0');
     expect(after.scripts.test).toBe('vitest run --reporter=dot');
-    expect(after.devDependencies.vitest).toBe('^5.0.4');
+    expect(after.devDependencies.vitest).toBe(`^${tc.npm.vitest}`);
     expect(manifestOf(dir).mnkit).toBe(VERSION);
     expect(manifestOf(dir).toolchain.npm['midnight-js']).toBe(tc.npm['midnight-js']);
     // Your providers.ts edit is not a conflict, now or next time.
@@ -272,7 +272,7 @@ describe('mnkit upgrade', () => {
     expect(hasChanges(planUpgrade(dir, { tc, version: VERSION }))).toBe(false);
 
     const uiPkg = JSON.parse(read(dir, 'ui/package.json'));
-    uiPkg.dependencies['@midnight-ntwrk/midnight-js-types'] = '4.1.0';
+    uiPkg.dependencies['@midnightntwrk/midnight-js-types'] = '4.1.0';
     uiPkg.dependencies['date-fns'] = '^4.0.0';
     write(dir, 'ui/package.json', `${JSON.stringify(uiPkg, null, 2)}\n`);
     write(dir, 'ui/src/lib/tokens.ts', '// an older tokens.ts\n');
@@ -284,7 +284,7 @@ describe('mnkit upgrade', () => {
     expect(kinds(plan)).toEqual({ 'ui/src/lib/tokens.ts': 'update' });
     expect(plan.packages[1]).toMatchObject({
       rel: 'ui/package.json',
-      changes: [`dependencies: @midnight-ntwrk/midnight-js-types 4.1.0 → ${tc.npm['midnight-js']}`],
+      changes: [`dependencies: @midnightntwrk/midnight-js-types 4.1.0 → ${tc.npm['midnight-js']}`],
     });
     applyUpgrade(dir, plan);
     expect(JSON.parse(read(dir, 'ui/package.json')).dependencies['date-fns']).toBe('^4.0.0');
@@ -424,8 +424,8 @@ describe('mnkit upgrade', () => {
 
 describe('mergePackageJson', () => {
   it('leaves a package.json with nothing to change byte for byte', () => {
-    const text = '{\n    "name": "x",\n    "dependencies": { "@midnight-ntwrk/midnight-js-types": "4.1.1" }\n}\n';
-    const next = JSON.stringify({ name: 'x', dependencies: { '@midnight-ntwrk/midnight-js-types': '4.1.1' } });
+    const text = '{\n    "name": "x",\n    "dependencies": { "@midnightntwrk/midnight-js-types": "4.1.1" }\n}\n';
+    const next = JSON.stringify({ name: 'x', dependencies: { '@midnightntwrk/midnight-js-types': '4.1.1' } });
     expect(mergePackageJson(text, next, tc)).toEqual({ content: text, changes: [], notes: [] });
   });
 
@@ -458,13 +458,13 @@ describe('mergePackageJson', () => {
   it('bumps a pinned package you added, and one you moved to devDependencies, where it is', () => {
     const pin = tc.npm['midnight-js'];
     const cur = {
-      dependencies: { '@midnight-ntwrk/midnight-js-fetch-zk-config-provider': '4.0.0' },
-      devDependencies: { '@midnight-ntwrk/midnight-js-types': '4.0.0' },
+      dependencies: { '@midnightntwrk/midnight-js-fetch-zk-config-provider': '4.0.0' },
+      devDependencies: { '@midnightntwrk/midnight-js-types': '4.0.0' },
     };
-    const next = { dependencies: { '@midnight-ntwrk/midnight-js-types': pin } };
+    const next = { dependencies: { '@midnightntwrk/midnight-js-types': pin } };
     const r = merge(cur, next, next);
-    expect(r.pkg.dependencies).toEqual({ '@midnight-ntwrk/midnight-js-fetch-zk-config-provider': pin });
-    expect(r.pkg.devDependencies).toEqual({ '@midnight-ntwrk/midnight-js-types': pin });
+    expect(r.pkg.dependencies).toEqual({ '@midnightntwrk/midnight-js-fetch-zk-config-provider': pin });
+    expect(r.pkg.devDependencies).toEqual({ '@midnightntwrk/midnight-js-types': pin });
   });
 
   it('leaves out a dependency you removed', () => {

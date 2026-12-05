@@ -36,9 +36,9 @@ exactly these versions and add the `overrides` to your `package.json`:
 
 ```sh
 npm install --save-exact @midnightntwrk/mnkit-wallet \
-  @midnight-ntwrk/midnight-js-protocol@5.0.1 \
-  @midnight-ntwrk/midnight-js-types@5.0.1 @midnight-ntwrk/midnight-js-utils@5.0.1 \
-  @midnight-ntwrk/testkit-js@5.0.1 @midnightntwrk/wallet-sdk@2.0.1
+  @midnightntwrk/midnight-js-protocol@6.0.0 \
+  @midnightntwrk/midnight-js-types@6.0.0 @midnightntwrk/midnight-js-utils@6.0.0 \
+  @midnightntwrk/testkit-js@6.0.0 @midnightntwrk/wallet-sdk@2.0.1
 ```
 
 ```json
@@ -50,9 +50,9 @@ npm install --save-exact @midnightntwrk/mnkit-wallet \
 }
 ```
 
-Midnight.js 5.0.1 and testkit-js 5.0.1 pin these Ledger 9 packages at these
-versions today, but compact-runtime 0.21.0 asks for `onchain-runtime-v4`
-`^4.0.0-rc.3`. The overrides keep a later release, which mnkit doesn't
+Midnight.js 6.0.0 and testkit-js 6.0.0 pin these Ledger 9 packages at these
+versions today, but compact-runtime 0.22.0 asks for `onchain-runtime-v4`
+`^4.0.2`. The overrides keep a later release, which mnkit doesn't
 test, out of your tree. npm rejects an override that differs from a direct
 dependency's range (`EOVERRIDE`), so depend on `wallet-sdk` at exactly
 `2.0.1`.

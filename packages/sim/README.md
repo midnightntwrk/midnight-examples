@@ -1,7 +1,7 @@
 # @midnightntwrk/mnkit-sim
 
 An in-memory harness for testing a compiled Compact contract: deploy it and
-call its circuits with `@midnight-ntwrk/midnight-js-protocol`'s compact
+call its circuits with `@midnightntwrk/midnight-js-protocol`'s compact
 runtime, with no network and no proofs. Part of
 [mnkit](https://www.npmjs.com/package/mnkit), whose projects use it in
 `src/test/*.sim.test.ts`.
@@ -41,8 +41,8 @@ An mnkit project already has these. Anywhere else, add the peer and these
 }
 ```
 
-midnight-js-protocol 5.0.1 pins these at these versions today, but
-compact-runtime 0.21.0 asks for `onchain-runtime-v4` `^4.0.0-rc.3`. The
+midnight-js-protocol 6.0.0 pins these at these versions today, but
+compact-runtime 0.22.0 asks for `onchain-runtime-v4` `^4.0.2`. The
 overrides keep a later release, which mnkit doesn't test, out of your tree.
 
 Apache-2.0. Source: [midnight-examples/packages/sim](https://github.com/midnightntwrk/midnight-examples/tree/main/packages/sim).

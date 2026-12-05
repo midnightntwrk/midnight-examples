@@ -20,6 +20,7 @@ const tc = {
   npm: {
     'midnight-js': '5.0.0',
     'testkit-js': '5.0.0',
+    'compact-runtime': '0.22.0',
     'wallet-sdk': '2.0.0',
     'wallet-sdk-address-format': '4.0.0',
     'dapp-connector-api': '4.0.1',
@@ -31,15 +32,27 @@ const tc = {
 
 describe('pinFor', () => {
   it('pins the families and single packages toolchain.json names', () => {
-    expect(pinFor(tc, '@midnight-ntwrk/midnight-js-contracts')).toBe('5.0.0');
+    expect(pinFor(tc, '@midnightntwrk/midnight-js-contracts')).toBe('5.0.0');
     expect(pinFor(tc, '@midnightntwrk/wallet-sdk')).toBe('2.0.0');
-    expect(pinFor(tc, '@midnight-ntwrk/testkit-js')).toBe('5.0.0');
+    expect(pinFor(tc, '@midnightntwrk/testkit-js')).toBe('5.0.0');
+    expect(pinFor(tc, '@midnightntwrk/dapp-connector-api')).toBe('4.0.1');
+    expect(pinFor(tc, '@midnight-ntwrk/compact-runtime')).toBe('0.22.0');
     expect(pinFor(tc, 'vitest')).toBe('^5.0.4');
     expect(pinFor(tc, 'react')).toBeNull();
   });
 
   it('pins the wallet SDK on @midnightntwrk only', () => {
     expect(pinFor(tc, '@midnight-ntwrk/wallet-sdk')).toBeNull();
+  });
+
+  it('leaves the old-scope Midnight.js, testkit-js and dapp-connector-api unpinned', () => {
+    expect(pinFor(tc, '@midnight-ntwrk/midnight-js-contracts')).toBeNull();
+    expect(pinFor(tc, '@midnight-ntwrk/testkit-js')).toBeNull();
+    expect(pinFor(tc, '@midnight-ntwrk/dapp-connector-api')).toBeNull();
+  });
+
+  it('pins compact-runtime on @midnight-ntwrk only, the scope compactc imports', () => {
+    expect(pinFor(tc, '@midnightntwrk/compact-runtime')).toBeNull();
   });
 
   it('pins a wallet-sdk-* package only when npm names it', () => {

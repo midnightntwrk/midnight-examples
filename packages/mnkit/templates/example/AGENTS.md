@@ -1,7 +1,7 @@
 # AGENTS.md — __name__
 
 **Verified against:** Compact language `__TC_LANGUAGE__`, compiler `__TC_COMPILER__`,
-`@midnight-ntwrk/midnight-js-*` `__TC_MIDNIGHT_JS__`, wallet SDK `__TC_WALLET_SDK__`, Node __TC_NODE__.
+`@midnightntwrk/midnight-js-*` `__TC_MIDNIGHT_JS__`, wallet SDK `__TC_WALLET_SDK__`, Node __TC_NODE__.
 
 ## What it teaches
 
@@ -111,7 +111,7 @@ indexer's lag, the proof server's version and, on preprod, the Blockfrost key.
 <!-- @if monorepo -->
 - The example imports only published `@midnight-ntwrk/*` packages, so its code
   can be copied out of the repo and installed. Its wallet harness is
-  `src/wallet.ts`, built on `@midnight-ntwrk/testkit-js`:
+  `src/wallet.ts`, built on `@midnightntwrk/testkit-js`:
   `MidnightWalletProvider`, `syncWallet`, the funding gate
   (`waitForDust`, `waitForNightThenDust`) and `resolveWallet(network, role)`,
   which reads `MIDNIGHT_<NETWORK>_<ROLE>_SEED` (or `_MNEMONIC`) from the

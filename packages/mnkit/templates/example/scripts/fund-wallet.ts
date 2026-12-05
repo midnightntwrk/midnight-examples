@@ -23,7 +23,7 @@
 // the mn_addr_… address also sends it 1,000 NIGHT. Safe to rerun.
 
 import pino from 'pino';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { fundWallet } from '@midnightntwrk/mnkit-wallet';
 import { getConfig } from '../src/config.js';
 

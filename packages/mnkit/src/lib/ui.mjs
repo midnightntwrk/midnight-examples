@@ -407,11 +407,11 @@ export function planUi(
     const lines = [
       `import { describe, ${constructs ? 'expect, ' : ''}${wrappers.length ? 'expectTypeOf, ' : ''}it } from "vitest";`,
       ...(wrappers.length
-        ? ['import type { FinalizedCallTxData } from "@midnight-ntwrk/midnight-js-contracts";']
+        ? ['import type { FinalizedCallTxData } from "@midnightntwrk/midnight-js-contracts";']
         : []),
       ...(constructs
         ? [
-            'import { createConstructorContext } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";',
+            'import { createConstructorContext } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";',
             'import { Contract, createInitialPrivateState, ledger } from "../midnight/contract";',
           ]
         : wrappers.length
@@ -450,7 +450,7 @@ export function planUi(
         ? [
             '',
             `  // TODO: one test per circuit, asserting on ${hasLedger ? 'the ledger the UI will show' : 'what it returns and does'}:`,
-            '  // compact-runtime 0.21 is async, and createCircuitContext takes one options object:',
+            '  // compact-runtime 0.21+ is async, and createCircuitContext takes one options object:',
             '  //   const ctx = createCircuitContext({ circuitId: "<circuit>",',
             '  //     contractAddress: dummyContractAddress(), coinPublicKeyOrZswapState: COIN_PK,',
             '  //     contractState: currentContractState.data, privateState: createInitialPrivateState() });',

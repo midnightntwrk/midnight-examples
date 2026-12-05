@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConnectedAPI } from "@midnight-ntwrk/dapp-connector-api";
+import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 
 // Replace the two proof-provider factories with spies. This test only checks
 // that the proving toggle picks the right one and passes the right inputs.
 const walletProof = { kind: "wallet-proof-provider" };
 const httpProof = { kind: "http-proof-provider" };
-vi.mock("@midnight-ntwrk/midnight-js-dapp-connector-proof-provider", () => ({
+vi.mock("@midnightntwrk/midnight-js-dapp-connector-proof-provider", () => ({
   dappConnectorProofProvider: vi.fn(async () => walletProof),
 }));
-vi.mock("@midnight-ntwrk/midnight-js-http-client-proof-provider", () => ({
+vi.mock("@midnightntwrk/midnight-js-http-client-proof-provider", () => ({
   httpClientProofProvider: vi.fn(() => httpProof),
 }));
 
@@ -28,10 +28,10 @@ vi.mock("../midnight/private-state", async (importOriginal) => ({
 }));
 
 const { dappConnectorProofProvider } = await import(
-  "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider"
+  "@midnightntwrk/midnight-js-dapp-connector-proof-provider"
 );
 const { httpClientProofProvider } = await import(
-  "@midnight-ntwrk/midnight-js-http-client-proof-provider"
+  "@midnightntwrk/midnight-js-http-client-proof-provider"
 );
 const { createContractProviders, createProviders } = await import("../midnight/providers");
 const { persistentPrivateStateProvider } = await import("../midnight/private-state");

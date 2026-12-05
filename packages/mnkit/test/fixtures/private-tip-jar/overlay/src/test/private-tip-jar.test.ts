@@ -20,14 +20,14 @@ import {
   deployContract,
   submitCallTx,
   type DeployedContract,
-} from '@midnight-ntwrk/midnight-js-contracts';
+} from '@midnightntwrk/midnight-js-contracts';
 import {
   type ContractAddress,
   encodeCoinPublicKey,
   encodeRawTokenType,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { rawTokenType } from '@midnight-ntwrk/midnight-js-protocol/v9';
-import { type EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { rawTokenType } from '@midnightntwrk/midnight-js-protocol/v9';
+import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import {
   freshCoin,
   shieldedBalance,
