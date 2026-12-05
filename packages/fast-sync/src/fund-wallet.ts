@@ -37,8 +37,8 @@
 import { createHash } from 'node:crypto';
 import type { Logger } from 'pino';
 import * as Rx from 'rxjs';
-import { nativeToken } from '@midnight-ntwrk/midnight-js-protocol/v9';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import { nativeToken } from '@midnightntwrk/midnight-js-protocol/v9';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { DustAddress, MidnightBech32m, UnshieldedAddress } from '@midnightntwrk/wallet-sdk';
 import { assembleWallet, type AssembledWallet } from './fast-wallet.js';
 import { waitForDust } from './funding.js';

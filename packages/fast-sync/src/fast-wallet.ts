@@ -1,9 +1,9 @@
 // Build an un-started WalletFacade and the keys a caller needs alongside it,
 // the way testkit's FluentWalletBuilder builds one.
 
-import { LedgerParameters, ZswapSecretKeys } from '@midnight-ntwrk/midnight-js-protocol/v9';
+import { LedgerParameters, ZswapSecretKeys } from '@midnightntwrk/midnight-js-protocol/v9';
 import { type UnshieldedKeystore, type WalletFacade, type WalletSeeds } from '@midnightntwrk/wallet-sdk';
-import { type DustWalletOptions, type EnvironmentConfiguration, FluentWalletBuilder } from '@midnight-ntwrk/testkit-js';
+import { type DustWalletOptions, type EnvironmentConfiguration, FluentWalletBuilder } from '@midnightntwrk/testkit-js';
 import type { Logger } from 'pino';
 import type { WalletSecret } from './types.js';
 

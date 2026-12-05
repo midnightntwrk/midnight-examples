@@ -21,7 +21,7 @@
 // the genesis timestamp, when it is worth 0.
 
 import pino from 'pino';
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { getConfig } from '../src/config.js';
 // @if monorepo
 import { MidnightWalletProvider, syncWallet, waitForDust } from '../src/wallet.js';

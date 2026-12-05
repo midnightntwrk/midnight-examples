@@ -44,7 +44,7 @@
     "@midnight-ntwrk/compact-runtime": "0.22.0",
     "bn.js": "5.2.5",
     "vite": "6.4.5",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@midnightntwrk/wallet-sdk": "2.0.1",

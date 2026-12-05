@@ -1,6 +1,6 @@
 {
   "name": "@midnightntwrk/mnkit-coins",
-  "version": "0.2.0-rc.2",
+  "version": "0.2.0-rc.3",
   "type": "module",
   "description": "Shielded-coin helpers for Midnight tests: token colors, fresh coins as circuit arguments, a wallet's coins and balances and waiting for them, and the arguments a mint to another wallet needs. Part of mnkit.",
   "license": "Apache-2.0",
@@ -33,13 +33,13 @@
     "test:sim": "vitest run"
   },
   "peerDependencies": {
-    "@midnight-ntwrk/midnight-js-protocol": "~5.0.1"
+    "@midnightntwrk/midnight-js-protocol": "~6.0.0"
   },
   "devDependencies": {
-    "@midnight-ntwrk/midnight-js-protocol": "5.0.1",
+    "@midnightntwrk/midnight-js-protocol": "6.0.0",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.0",
     "vite": "6.4.5",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }

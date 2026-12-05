@@ -290,7 +290,7 @@ in-memory test, so the devnet run only has to confirm the end-to-end flow.
 - 2026-11-01: Examples import only published `@midnight-ntwrk/*` packages
   (https://github.com/midnightntwrk/midnight-examples/issues/82). Each example,
   and each one `new:example` scaffolds, carries `src/wallet.ts` (on
-  `@midnight-ntwrk/testkit-js`, no fast sync), `src/test/sim.ts` and
+  `@midnightntwrk/testkit-js`, no fast sync), `src/test/sim.ts` and
   `src/test/coins.ts` instead of depending on mnkit's runtime packages, and
   `--derive` imports the coin helpers from `./coins.js`. Standalone `mnkit init`
   output is unchanged. CI fails if anything under `examples/` names a runtime

@@ -16,7 +16,7 @@
 // One call per wallet a test suite needs: build, start, sync, and on a remote
 // network hold until it is funded.
 
-import type { EnvironmentConfiguration } from '@midnight-ntwrk/testkit-js';
+import type { EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import type { Logger } from 'pino';
 
 import { waitForNightThenDust } from './funding.js';

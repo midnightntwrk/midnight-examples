@@ -57,58 +57,23 @@ const dirsUnder = (d) =>
         .filter((e) => e.isDirectory())
         .map((e) => path.join(REPO_ROOT, d, e.name))
     : [];
-const exampleProjects = [
-  ...dirsUnder('examples').flatMap((d) => [d, path.join(d, 'ui')]),
-  path.join(REPO_ROOT, 'templates', 'ui'),
-].filter((d) => fs.existsSync(path.join(d, 'package.json')));
 const projects = [
   ...dirsUnder(path.join('packages', 'mnkit', 'templates')),
-  ...exampleProjects,
+  ...dirsUnder('examples').flatMap((d) => [d, path.join(d, 'ui')]),
   ...dirsUnder('packages'),
 ].filter((d) => fs.existsSync(path.join(d, 'package.json')));
-
-// The examples' pins: toolchain.json's `examples` section over the top level.
-// examples/*, their UIs and templates/ui (the examples' copy of the UI
-// template) read these; mnkit, its templates and fixtures and the runtime
-// packages read the top level.
-const tcExamples = {
-  ...tc,
-  compact: { ...tc.compact, ...tc.examples?.compact },
-  npm: { ...tc.npm, ...tc.examples?.npm },
-};
-const exampleSet = new Set(exampleProjects);
-const tcFor = (dir) => (exampleSet.has(dir) ? tcExamples : tc);
-// Midnight.js 6 is published only under @midnightntwrk, so the examples pin the
-// new-scope names. pinFor (mnkit's) knows only the old scope.
-const examplePin = (pkg, { peer = false } = {}) => {
-  const n = tcExamples.npm;
-  const pin = pkg.startsWith('@midnightntwrk/midnight-js-')
-    ? n['midnight-js']
-    : pkg === '@midnightntwrk/testkit-js'
-      ? n['testkit-js']
-      : pkg === '@midnightntwrk/dapp-connector-api'
-        ? n['dapp-connector-api']
-        : pkg === '@midnight-ntwrk/compact-runtime'
-          ? n['compact-runtime']
-          : /^@midnight-ntwrk\/(midnight-js-|testkit-js$|dapp-connector-api$)/.test(pkg)
-            ? undefined
-            : pinFor(tcExamples, pkg);
-  return pin && peer && !pin.startsWith('^') ? `~${pin}` : pin;
-};
 
 // --- README table -----------------------------------------------------------
 {
   const f = path.join(REPO_ROOT, 'README.md');
   const src = read(f);
   const rows = [
-    ['Compact language', /^\| Compact language \(`pragma`\) \| `([^`]+)` \|/m, tcExamples.compact.language],
-    ['Compact compiler', /^\| Compact compiler .*\| `([^`]+)` \|/m, tcExamples.compact.compiler],
-    ['midnight-js', /^\| `@midnightntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tcExamples.npm['midnight-js']],
-    ['testkit-js', /^\| `@midnightntwrk\/testkit-js` \| `([^`]+)` \|/m, tcExamples.npm['testkit-js']],
-    ['compact-runtime', /^\| `@midnight-ntwrk\/compact-runtime` \| `([^`]+)` \|/m, tcExamples.npm['compact-runtime']],
-    ['dapp-connector-api', /^\| `@midnightntwrk\/dapp-connector-api` \| `([^`]+)` \|/m, tcExamples.npm['dapp-connector-api']],
-    ['mnkit compiler', /^\| mnkit: Compact compiler \| `([^`]+)` \|/m, tc.compact.compiler],
-    ['mnkit midnight-js', /^\| mnkit: `@midnight-ntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tc.npm['midnight-js']],
+    ['Compact language', /^\| Compact language \(`pragma`\) \| `([^`]+)` \|/m, tc.compact.language],
+    ['Compact compiler', /^\| Compact compiler .*\| `([^`]+)` \|/m, tc.compact.compiler],
+    ['midnight-js', /^\| `@midnightntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tc.npm['midnight-js']],
+    ['testkit-js', /^\| `@midnightntwrk\/testkit-js` \| `([^`]+)` \|/m, tc.npm['testkit-js']],
+    ['compact-runtime', /^\| `@midnight-ntwrk\/compact-runtime` \| `([^`]+)` \|/m, tc.npm['compact-runtime']],
+    ['dapp-connector-api', /^\| `@midnightntwrk\/dapp-connector-api` \| `([^`]+)` \|/m, tc.npm['dapp-connector-api']],
     ['wallet SDK', /^\| wallet SDK \| `([^`]+)` \|/m, tc.npm['wallet-sdk']],
     ['Node.js', /^\| Node\.js \| `([^`]+)` /m, tc.node],
     ['npm', /^\| npm \| `([^`]+)` /m, tc.npmCli],
@@ -127,17 +92,7 @@ const examplePin = (pkg, { peer = false } = {}) => {
     // Any value form: bare, '…' or "…". Anything but a plain version is a mismatch.
     const hits = [...src.matchAll(/compact-version:\s*['"]?([^'"\s#]*)['"]?/g)];
     if (hits.length === 0 && name === 'ci.yaml') problems.push(`${rel(f)}: no compact-version found`);
-    // ci.yaml's example and ui jobs build the examples (toolchain.json
-    // `examples`); every other job, and every other workflow, is mnkit's.
-    const jobAt = (index) => {
-      let job = null;
-      for (const j of src.matchAll(/^  ([A-Za-z0-9_-]+):\s*$/gm)) if (j.index < index) job = j[1];
-      return job;
-    };
-    for (const m of hits) {
-      const want = name === 'ci.yaml' && ['example', 'ui'].includes(jobAt(m.index)) ? tcExamples : tc;
-      expect(`${rel(f)}:${lineOf(src, m.index)}`, 'compact-version', m[1], want.compact.compiler);
-    }
+    for (const m of hits) expect(`${rel(f)}:${lineOf(src, m.index)}`, 'compact-version', m[1], tc.compact.compiler);
     for (const m of src.matchAll(/\bnpm@([0-9][^\s'"]*)/g)) expect(`${rel(f)}:${lineOf(src, m.index)}`, 'npm', m[1], tc.npmCli);
   }
 }
@@ -149,14 +104,14 @@ expect('.nvmrc', 'Node', read(path.join(REPO_ROOT, '.nvmrc')).trim(), tc.node);
   expect('package.json', 'engines.node', root.engines?.node, `>=${tc.node}.0.0`);
   const pm = root.devEngines?.packageManager;
   expect('package.json', 'devEngines.packageManager', pm && `${pm.name}@${pm.version}`, `npm@>=${NPM_FLOOR}`);
-  // The root pins the examples' compact-runtime so npm hoists it: a UI
+  // The root pins compact-runtime so npm hoists the pinned one: a UI
   // (examples/<name>/ui) imports it and can't have a nested copy (see the
-  // package-lock check below), while mnkit's Midnight.js 5 keeps its own nested.
+  // package-lock check below).
   expect(
     'package.json',
     'devDependencies["@midnight-ntwrk/compact-runtime"]',
     root.devDependencies?.['@midnight-ntwrk/compact-runtime'],
-    tcExamples.npm['compact-runtime'],
+    tc.npm['compact-runtime'],
   );
   // toolchain.json's Midnight overrides in npm syntax, and no other Midnight ones.
   const want = npmOverrides(tc.overrides);
@@ -227,16 +182,16 @@ for (const dir of projects) {
   const f = path.join(dir, 'package.json');
   const p = JSON.parse(read(f));
   expect(rel(f), 'engines.node', p.engines?.node, `>=${tc.node}.0.0`);
-  const isExample = exampleSet.has(dir);
   for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
     for (const [pkg, spec] of Object.entries(p[field] ?? {})) {
       if (!isMidnight(pkg)) continue;
       const peer = field === 'peerDependencies';
-      if (isExample && /^@midnight-ntwrk\/(midnight-js-|testkit-js$|dapp-connector-api$)/.test(pkg)) {
-        problems.push(`${rel(f)}: ${field}["${pkg}"] is the old scope; the examples use @midnightntwrk/${pkg.slice('@midnight-ntwrk/'.length)}`);
+      // Midnight.js 6 is published only under @midnightntwrk.
+      if (/^@midnight-ntwrk\/(midnight-js-|testkit-js$|dapp-connector-api$)/.test(pkg)) {
+        problems.push(`${rel(f)}: ${field}["${pkg}"] is the old scope; use @midnightntwrk/${pkg.slice('@midnight-ntwrk/'.length)}`);
         continue;
       }
-      const want = isExample ? examplePin(pkg, { peer }) : pinFor(tc, pkg, { peer });
+      const want = pinFor(tc, pkg, { peer });
       if (want) expect(rel(f), `${field}["${pkg}"]`, spec, want);
       // Every other Midnight package but the lockstep runtime packages needs a pin.
       else if (!/^(@midnightntwrk\/mnkit-|@midnight-ntwrk\/example-)/.test(pkg)) {
@@ -261,7 +216,7 @@ for (const dir of [...projects, ...dirsUnder(path.join('packages', 'mnkit', 'tes
     const src = read(f);
     const m = /pragma\s+language_version\s+([^;]+);/.exec(src);
     // A module-only file (zk-loan's schnorr.compact) may leave the pragma to its importer.
-    if (m) expect(rel(f), 'pragma language_version', m[1].trim(), tcFor(dir).compact.language);
+    if (m) expect(rel(f), 'pragma language_version', m[1].trim(), tc.compact.language);
   }
 }
 

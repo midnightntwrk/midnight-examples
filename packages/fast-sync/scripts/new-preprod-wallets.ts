@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { WalletSeeds } from '@midnight-ntwrk/testkit-js';
+import { WalletSeeds } from '@midnightntwrk/testkit-js';
 import { createKeystore } from '@midnightntwrk/wallet-sdk/unshielded';
 import {
   getChainTipHeight,

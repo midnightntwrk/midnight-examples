@@ -80,11 +80,6 @@ version changes happen in a coordinated pass. The pins live in
 `npm run toolchain:check`, which fails until this table, `ci.yaml`, `.nvmrc`, every
 `compose.yml`, `package.json` and contract pragma agree.
 
-The examples are a step ahead of mnkit: they build with the pins in
-`toolchain.json`'s `examples` section, while mnkit, its templates and the
-`mnkit-*` runtime packages stay on the top-level pins (the two `mnkit:` rows)
-until mnkit moves.
-
 | Component | Version |
 |---|---|
 | Compact language (`pragma`) | `0.29` |
@@ -95,15 +90,13 @@ until mnkit moves.
 | wallet SDK | `2.0.1` |
 | Node.js | `22` (see `.nvmrc`) |
 | npm | `11.21.0` (CI; `11.17.0` or newer locally) |
-| Vitest | `5.0.4` |
+| Vitest | `5.1.2` |
 | Vite | `6.4.5` |
 | Compact CLI (`compact`) | `0.5.3` |
 | `@midnightntwrk/dapp-connector-api` | `4.1.0` |
 | proof server image | `9.0.2` |
 | node image (local devnet) | `2.1.101` |
 | indexer image (local devnet) | `4.4.101` |
-| mnkit: Compact compiler | `0.36.1` |
-| mnkit: `@midnight-ntwrk/midnight-js-*` | `5.0.1` |
 
 `npm run toolchain:check` compares this table's compiler, language, SDK,
 runtime, DApp connector, Node, npm, Vitest and Vite rows with `toolchain.json`, and the image pins with every
@@ -212,7 +205,7 @@ ID in `BLOCKFROST_PROJECT_ID`. Put it in the repo-root `.env.preprod` for the te
 suites; export it in your shell for `npm run wallets:new`, which doesn't read the
 file. Preview needs no key.
 
-The examples' wallets are built with `@midnight-ntwrk/testkit-js`. Every example
+The examples' wallets are built with `@midnightntwrk/testkit-js`. Every example
 turns on the wallet SDK's `skipLedgerV8DustHistory`, so a new wallet's first
 sync skips the Ledger 8 DUST history (on preprod about 6 minutes instead of
 about 70). After each sync, a wallet's state is saved to the gitignored
@@ -268,15 +261,12 @@ The same rule applies here: run one suite at a time.
   copies `packages/mnkit/templates/example/` into `examples/<name>`, wires the
   harness, and registers the example in the CI matrix and the docs tables. You
   then only write the `.compact` contract and the test bodies. See
-  `packages/mnkit/templates/example/`. Until mnkit moves, the scaffold is on
-  mnkit's pins (compiler 0.36.1, `@midnight-ntwrk/midnight-js-*` 5.0.1): move it
-  to the `examples` pins before `npm run toolchain:check` will pass.
+  `packages/mnkit/templates/example/`.
 - **Add a browser UI with `npm run new:ui <name>`** once the contract compiles and
-  its tests pass. It renders `templates/ui/` (the examples' copy of mnkit's UI
-  template, a Midnight.js version ahead) into `examples/<name>/ui`, deriving
+  its tests pass. It renders `packages/mnkit/templates/ui/` into `examples/<name>/ui`, deriving
   circuits, witnesses and ledger fields from the compiled contract, so the UI
   typechecks, tests and builds before any use-case code is written. See
-  `templates/ui/AGENTS.md` (copied into every generated UI).
+  `packages/mnkit/templates/ui/AGENTS.md` (copied into every generated UI).
 - The scripted generation pipeline (prompt, scaffold, generate, devnet test, UI
   generator, UI code, serve) is drawn in [`docs/generation-flow.md`](./docs/generation-flow.md).
 - The `.compact` **source is committed** (only generated `contract/managed/` output is
