@@ -19,6 +19,7 @@ import {
   deployContract,
   submitCallTx,
   type DeployedContract,
+  type Ledger9ContractProviders,
 } from '@midnightntwrk/midnight-js-contracts';
 import type { ContractAddress } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
@@ -138,7 +139,10 @@ describe(`__Title__ Contract (${network})`, () => {
   // @generated-stub end contract-deploys
 
   it('deploys the contract', async () => {
-    const deployed: DeployedContract<Contract> = await deployContract(providers, {
+    // `providers` is typed for any contract. Narrowing it to this contract's
+    // provider type picks the Ledger 9 overload even while the contract has no
+    // circuits yet, and the options below are still checked against Contract.
+    const deployed: DeployedContract<Contract> = await deployContract(providers as Ledger9ContractProviders<Contract>, {
       compiledContract: Compiled__Name__Contract,
       privateStateId: PRIVATE_STATE_ID,
       // @generated-stub begin private-state sha=0

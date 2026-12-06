@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## mnkit 0.2.0 (unreleased)
 
-The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-wallet`, `@midnightntwrk/mnkit-sim` and `@midnightntwrk/mnkit-coins`. All four share one version. Release candidates (`0.2.0-rc.2`, `0.2.0-rc.3`) go to the `next` dist-tag first; `0.2.0-rc.1` was never published.
+The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-wallet`, `@midnightntwrk/mnkit-sim` and `@midnightntwrk/mnkit-coins`. All four share one version. Release candidates (`0.2.0-rc.2`, `0.2.0-rc.3`, `0.2.0-rc.4`) go to the `next` dist-tag first; `0.2.0-rc.1` was never published.
 
 ### Added
 
@@ -56,3 +56,7 @@ The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-
 - From 0.2.0-rc.3, a project made with 0.2.0-rc.2 (compiler 0.36.1, Midnight.js 5.0.1 under `@midnight-ntwrk`) needs a hand migration: `mnkit upgrade` doesn't rename the Midnight.js scope. Replace `@midnight-ntwrk/midnight-js-*`, `@midnight-ntwrk/testkit-js` and `@midnight-ntwrk/dapp-connector-api` with their `@midnightntwrk/` names in `package.json` and in your imports, change your contracts' pragma to `language_version 0.29`, then run `mnkit upgrade` and `mnkit compile`.
 - Pre-seed fast sync is removed from `@midnightntwrk/mnkit-wallet`: `MidnightWalletProvider.build` and `assembleWallet` no longer take a `fastSync` option, `resolveWallet` no longer returns one or reads `_BIRTHDAY`, and `getOrCreateTestWallet` no longer takes or records a chain tip. `isSeedable`, `preSeedNewWallet`, `findReferenceRoot`, `loadReferenceBundle`, `readReferenceBundle` and `checkChainIdentity` are gone. Saved wallet state is checked against the chain before it is restored; `readChainStamp` and `checkChainStamp` are exported for the same check elsewhere.
 - The local devnet (`compose.yml`) runs node 2.1.101 and indexer 4.4.101, so `mnkit validate` and the other local-network steps work on Ledger 9.
+
+### Fixed
+
+- A project fresh from `mnkit init` typechecks again (0.2.0-rc.4, [issue 148](https://github.com/midnightntwrk/midnight-examples/issues/148)). Its contract has no circuits yet, and Midnight.js 6 then types its providers with no circuit ids, which `MidnightProviders<any>` doesn't satisfy, so `deployContract` fell through to the Ledger 8 overload and `npm run typecheck` (and `validate`) failed in the devnet test. The template's devnet test and the deploy tests `mnkit derive` writes for other contracts narrow the providers to `Ledger9ContractProviders<Contract>`; the deploy options are still checked against the contract. `scripts/mnkit-e2e.sh` now typechecks and runs `test:sim` on a bare project, and on one with a second contract without circuits, before the fixtures.
