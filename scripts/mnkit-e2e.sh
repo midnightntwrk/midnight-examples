@@ -22,7 +22,10 @@
 # Packs mnkit and the three runtime packages with `npm pack`, then for each
 # fixture under packages/mnkit/test/fixtures (default: hello-world and
 # private-tip-jar, the ones with completed tests; see its README) runs the
-# packed CLI in a directory outside the repo:
+# packed CLI in a directory outside the repo. First, unless --upgrade-from is
+# given, a bare project (init, nothing edited: its contract has no circuits)
+# goes through compile:fast, derive, typecheck and test:sim, then gets a second
+# contract without circuits and typechecks again. Then each fixture:
 #
 #   mnkit init → copy the fixture's contracts in → compile:fast → derive twice
 #   (the second run must change nothing) → copy the fixture's completed files
@@ -210,6 +213,28 @@ deploy_all() {
 }
 
 if [ "$FRESH_COMPACT" = 1 ]; then rm -rf "$WORK/fresh-home"; fi
+
+# The project exactly as init writes it: its contract has no circuits yet, and
+# it must still typecheck and pass test:sim. An agent's verify loop runs these
+# before it changes any code (issue 148). The fixtures all add circuits first.
+if [ -z "$UPGRADE_FROM" ]; then
+  echo
+  echo "━━ bare (init, nothing edited) ━━"
+  cd "$WORK"
+  rm -rf bare
+  init_mnkit bare
+  cd "$WORK/bare"
+  npm run compile:fast
+  npx mnkit derive
+  npm run typecheck
+  npm run test:sim
+  # A second contract, also without circuits, wired in by derive.
+  npx mnkit add contract extra
+  npm run compile:fast
+  npx mnkit derive
+  npm run typecheck
+  echo "✔ bare"
+fi
 
 for fixture in "${SELECTED[@]}"; do
   src="$FIXTURES/$fixture"
