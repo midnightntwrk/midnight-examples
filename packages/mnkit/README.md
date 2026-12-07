@@ -62,7 +62,9 @@ npx mnkit add ui               # ui/: wallet connect, deploy/join, ledger view, 
 npm run dev --workspace ui     # http://localhost:5173, against the local network
 ```
 
-`add ui` runs `typecheck` and `test:sim` first and refuses if they fail. The
+`add ui` runs `typecheck` and `test:sim` first and refuses if they fail. It
+also needs npm 11.18.0 or later: older npm skips the project's overrides inside
+a workspace, and the UI's production build then fails. The
 UI is an npm workspace of the project, so one `npm install` covers both. Its
 seed files (`ui/src/midnight/<name>-api.ts`, `ui/src/components/<name>-panel.tsx`
 and the circuits test) are yours to build on; `ui/AGENTS.md` says which files

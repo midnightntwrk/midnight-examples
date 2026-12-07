@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addUi } from '../src/commands/add-ui.mjs';
+import { MIN_NPM, addUi, olderThan } from '../src/commands/add-ui.mjs';
 import { packageSpecs } from '../src/commands/init.mjs';
 import { fileHash, renderExample } from '../src/lib/scaffold.mjs';
 import { writeFiles } from '../src/lib/template.mjs';
@@ -106,6 +106,7 @@ describe('mnkit add ui', () => {
       name: 'private-tip-jar',
       contract: 'private-tip-jar',
       run: (cwd, args) => calls.push(args.join(' ')) > 0,
+      npmVersion: () => MIN_NPM,
     });
     expect(calls).toEqual(['run typecheck', 'run test:sim', 'install']);
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces).toEqual(['ui']);
@@ -124,17 +125,42 @@ describe('mnkit add ui', () => {
   it('refuses without mnkit.json, an existing ui/, missing proving keys and a failing gate', () => {
     quiet();
     const pass = () => true;
+    const npmVersion = () => '11.21.0';
     expect(() => addUi(tmpDir(), { name: 'x', run: pass })).toThrow(/one with a mnkit.json/);
 
     const noKeys = standaloneProject('hello-world', { keys: false });
-    expect(() => addUi(noKeys, { name: 'hello-world', run: pass })).toThrow(/no proving keys.*npm run compile/);
+    expect(() => addUi(noKeys, { name: 'hello-world', run: pass, npmVersion })).toThrow(/no proving keys.*npm run compile/);
+
+    // No circuits, so the compiler writes no keys/: say so, not "run compile".
+    const noCircuits = standaloneProject('hello-world', { keys: false });
+    const infoPath = path.join(noCircuits, 'contract', 'managed', 'hello-world', 'compiler', 'contract-info.json');
+    fs.writeFileSync(infoPath, JSON.stringify({ ...JSON.parse(fs.readFileSync(infoPath, 'utf8')), circuits: [] }));
+    expect(() => addUi(noCircuits, { name: 'hello-world', run: pass, npmVersion })).toThrow(/exports no circuits yet.*Add an exported circuit/);
 
     const dir = standaloneProject('hello-world');
-    expect(() => addUi(dir, { name: 'hello-world', run: (cwd, args) => args[1] !== 'test:sim' })).toThrow(/in-memory gate failed/);
+    expect(() => addUi(dir, { name: 'hello-world', run: (cwd, args) => args[1] !== 'test:sim', npmVersion })).toThrow(/in-memory gate failed/);
     expect(fs.existsSync(path.join(dir, 'ui'))).toBe(false);
 
     addUi(dir, { name: 'hello-world', skipInstall: true, run: pass });
     expect(() => addUi(dir, { name: 'hello-world', run: pass })).toThrow(/ui\/ already exists/);
+  });
+
+  it('refuses an npm that skips overrides in a workspace, before the gate (issue 151)', () => {
+    quiet();
+    const dir = standaloneProject('hello-world');
+    const old = { name: 'hello-world', run: () => expect.unreachable('the gate waits for npm'), npmVersion: () => '11.13.0' };
+    expect(() => addUi(dir, old)).toThrow(/npm 11\.13\.0 skips the project's overrides.*npm install -g npm@11/);
+    expect(fs.existsSync(path.join(dir, 'ui'))).toBe(false);
+    // --skip-install and --dry-run don't install, so they don't ask.
+    addUi(dir, { name: 'hello-world', skipInstall: true, run: () => true, npmVersion: () => expect.unreachable('not asked') });
+  });
+
+  it('compares npm versions', () => {
+    expect(olderThan('11.17.9', MIN_NPM)).toBe(true);
+    expect(olderThan('10.99.0', MIN_NPM)).toBe(true);
+    expect(olderThan('11.18.0', MIN_NPM)).toBe(false);
+    expect(olderThan('11.21.0', MIN_NPM)).toBe(false);
+    expect(olderThan('12.0.0-pre.1', MIN_NPM)).toBe(false);
   });
 
   it('writes nothing on a dry run', () => {
