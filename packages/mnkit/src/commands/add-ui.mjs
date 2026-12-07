@@ -43,12 +43,17 @@ const npm = (dir, args) => {
 };
 
 /**
- * The oldest npm whose install applies the project's overrides inside a
- * workspace. Older ones skip them across the workspace link (npm/cli PR 9673,
- * in 11.18.0), so add ui's install gets @swc/core 1.16 under
- * vite-plugin-top-level-await and the UI's production build fails (issue 151).
+ * The npm releases whose install skips the project's overrides inside a
+ * workspace, [from, to): a regression in 11.2.0, fixed in 11.18.0 by npm/cli
+ * PR 9673 (npm 10 and 11.0-11.1 apply them). With one, add ui's install gets
+ * @swc/core 1.16 under vite-plugin-top-level-await and the UI's production
+ * build fails (issue 151).
  */
-export const MIN_NPM = '11.18.0';
+export const BAD_NPM = { from: '11.2.0', to: '11.18.0' };
+const BAD_NPM_TEXT = 'npm 11.2.0 through 11.17.x';
+
+/** Whether npm `v` is in BAD_NPM. */
+export const badNpm = (v) => !olderThan(v, BAD_NPM.from) && olderThan(v, BAD_NPM.to);
 
 /** The installed npm's version, or null when npm doesn't run. */
 const localNpmVersion = () => {
@@ -77,11 +82,12 @@ export function addUi(
   const uiDir = path.join(dir, 'ui');
   if (!dryRun && fs.existsSync(uiDir)) fail('ui/ already exists. mnkit upgrade re-renders its template-owned files.');
 
-  // Before the gate, which takes a while: an old npm would fail the build later.
+  // Before the gate, which takes a while: an affected npm would fail the build later.
   const npmV = dryRun || skipInstall ? null : npmVersion();
-  if (npmV && olderThan(npmV, MIN_NPM)) {
+  if (npmV && badNpm(npmV)) {
     fail(
-      `npm ${npmV} skips the project's overrides when it installs a workspace (fixed in npm ${MIN_NPM}), ` +
+      `npm ${npmV} skips the project's overrides when it installs a workspace ` +
+        `(${BAD_NPM_TEXT} do; fixed in ${BAD_NPM.to}), ` +
         'so ui/ would get @swc/core 1.16 and its production build would fail. ' +
         'Upgrade npm (npm install -g npm@11), then rerun mnkit add ui.',
     );
@@ -154,7 +160,7 @@ export function addUi(
     if (!run(dir, ['install'])) fail('npm install failed. Fix the problem and run it again in the project.');
   }
   console.log('\n  Next steps:');
-  if (skipInstall) console.log(`    0. npm install (with npm ${MIN_NPM} or later)`);
+  if (skipInstall) console.log(`    0. npm install (not with ${BAD_NPM_TEXT}: they skip the overrides)`);
   console.log('    1. npm run typecheck --workspace ui && npm run test:unit --workspace ui && npm run build --workspace ui');
   console.log('    2. npm run env:up && npm run wait:dust, then npm run dev --workspace ui (http://localhost:5173)');
   console.log('    3. Build the use case into the seed files above');

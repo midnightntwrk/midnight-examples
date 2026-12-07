@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MIN_NPM, addUi, olderThan } from '../src/commands/add-ui.mjs';
+import { BAD_NPM, addUi, badNpm, olderThan } from '../src/commands/add-ui.mjs';
 import { packageSpecs } from '../src/commands/init.mjs';
 import { fileHash, renderExample } from '../src/lib/scaffold.mjs';
 import { writeFiles } from '../src/lib/template.mjs';
@@ -106,7 +106,7 @@ describe('mnkit add ui', () => {
       name: 'private-tip-jar',
       contract: 'private-tip-jar',
       run: (cwd, args) => calls.push(args.join(' ')) > 0,
-      npmVersion: () => MIN_NPM,
+      npmVersion: () => BAD_NPM.to,
     });
     expect(calls).toEqual(['run typecheck', 'run test:sim', 'install']);
     expect(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).workspaces).toEqual(['ui']);
@@ -151,16 +151,20 @@ describe('mnkit add ui', () => {
     const old = { name: 'hello-world', run: () => expect.unreachable('the gate waits for npm'), npmVersion: () => '11.13.0' };
     expect(() => addUi(dir, old)).toThrow(/npm 11\.13\.0 skips the project's overrides.*npm install -g npm@11/);
     expect(fs.existsSync(path.join(dir, 'ui'))).toBe(false);
+    // npm 10 (Node 22's) applies the overrides: allowed.
+    addUi(standaloneProject('hello-world'), { name: 'hello-world', skipGate: true, run: () => true, npmVersion: () => '10.9.9' });
     // --skip-install and --dry-run don't install, so they don't ask.
     addUi(dir, { name: 'hello-world', skipInstall: true, run: () => true, npmVersion: () => expect.unreachable('not asked') });
   });
 
-  it('compares npm versions', () => {
-    expect(olderThan('11.17.9', MIN_NPM)).toBe(true);
-    expect(olderThan('10.99.0', MIN_NPM)).toBe(true);
-    expect(olderThan('11.18.0', MIN_NPM)).toBe(false);
-    expect(olderThan('11.21.0', MIN_NPM)).toBe(false);
-    expect(olderThan('12.0.0-pre.1', MIN_NPM)).toBe(false);
+  it('knows which npm versions skip the overrides', () => {
+    expect(olderThan('11.17.9', '11.18.0')).toBe(true);
+    expect(olderThan('11.18.0', '11.18.0')).toBe(false);
+    expect(olderThan('12.0.0-pre.1', '11.18.0')).toBe(false);
+    // Bisected on the issue's repro: 10.9.9, 11.0.0 and 11.1.0 apply the
+    // overrides, 11.2.0 to 11.17.0 don't, 11.18.0 does again.
+    for (const v of ['10.9.9', '11.0.0', '11.1.0', '11.18.0', '11.21.0', '12.0.0']) expect(badNpm(v), v).toBe(false);
+    for (const v of ['11.2.0', '11.13.0', '11.17.0']) expect(badNpm(v), v).toBe(true);
   });
 
   it('writes nothing on a dry run', () => {
