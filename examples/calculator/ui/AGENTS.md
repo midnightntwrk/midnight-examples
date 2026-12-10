@@ -310,7 +310,10 @@ battleship's `ShipForm`.
   `@midnightntwrk/dapp-connector-api` `4.1.0`.
 - **`@swc/core` `1.15.47` under `vite-plugin-top-level-await`** (an override
   in `toolchain.json`): the plugin's 1.6.0, the latest, fails the production
-  build with ``missing field `type` `` on `@swc/core` 1.16.
+  build with ``missing field `type` `` on `@swc/core` 1.16. npm 11.2.0 through
+  11.17.x skips this override when it installs ui/ (`npm ls @swc/core` then
+  shows 1.16). Upgrade npm, then delete `package-lock.json` and every
+  `node_modules`, and run `npm install`.
 - **No separate runtime packages:** no direct `ledger-v9`, `compact-runtime` or
   `compact-js`. Import them via
   `@midnightntwrk/midnight-js-protocol/{ledger,compact-runtime,compact-js}`.

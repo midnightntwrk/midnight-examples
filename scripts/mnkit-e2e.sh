@@ -268,6 +268,30 @@ for fixture in "${SELECTED[@]}"; do
   npm run test:sim
   npm run compile
   npx mnkit add ui --contract "$fixture"
+  # The plugin's pins (toolchain.json overrides) must survive add ui's
+  # incremental install: @swc/core 1.16 fails vite build (issue 151).
+  node -e '
+    const fs = require("fs"), path = require("path");
+    const tc = require(process.argv[1]);
+    // Node resolution by hand (the plugin exports no package.json): the
+    // nearest node_modules/<name> walking up from dir.
+    const find = (name, dir) => {
+      for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+        const p = path.join(d, "node_modules", name);
+        if (fs.existsSync(p)) return p;
+        if (d === path.dirname(d)) throw new Error(`${name} not installed`);
+      }
+    };
+    const plugin = find("vite-plugin-top-level-await", "ui");
+    const want = (p) => tc.overrides[`vite-plugin-top-level-await/${p}`];
+    const bad = ["@swc/core", "uuid"]
+      .map((p) => [p, require(path.join(find(p, plugin), "package.json")).version])
+      .filter(([p, v]) => v !== want(p));
+    if (bad.length) {
+      console.error(`✖ add ui installed ${bad.map(([p, v]) => `${p} ${v} (toolchain.json: ${want(p)})`).join(", ")} under vite-plugin-top-level-await`);
+      process.exit(1);
+    }
+  ' "$REPO/toolchain.json"
   npm run typecheck --workspace ui
   npm run test:unit --workspace ui
   npm run build --workspace ui
