@@ -107,7 +107,7 @@ export function addUi(
     // "run compile" would send the user round in circles (issue 150).
     if (plan.circuits.length === 0) {
       fail(
-        `contract/managed/${plan.managed} exports no circuits yet, and a UI needs at least one. ` +
+        `contract/managed/${plan.managed} has no exported circuit that needs a proof (pure circuits get no keys), and a UI needs at least one. ` +
           'Add an exported circuit to the contract, then npm run compile.',
       );
     }
