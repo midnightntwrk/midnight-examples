@@ -135,7 +135,7 @@ describe('mnkit add ui', () => {
     const noCircuits = standaloneProject('hello-world', { keys: false });
     const infoPath = path.join(noCircuits, 'contract', 'managed', 'hello-world', 'compiler', 'contract-info.json');
     fs.writeFileSync(infoPath, JSON.stringify({ ...JSON.parse(fs.readFileSync(infoPath, 'utf8')), circuits: [] }));
-    expect(() => addUi(noCircuits, { name: 'hello-world', run: pass, npmVersion })).toThrow(/exports no circuits yet.*Add an exported circuit/);
+    expect(() => addUi(noCircuits, { name: 'hello-world', run: pass, npmVersion })).toThrow(/no exported circuit that needs a proof.*Add an exported circuit/);
 
     const dir = standaloneProject('hello-world');
     expect(() => addUi(dir, { name: 'hello-world', run: (cwd, args) => args[1] !== 'test:sim', npmVersion })).toThrow(/in-memory gate failed/);
