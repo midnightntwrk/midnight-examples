@@ -1,0 +1,107 @@
+name: Sync toolchain to docs matrix
+
+# Writes toolchain.json's client pins into midnight-docs' compatibility matrix
+# (docs/relnotes/support-matrix.json and the tables in support-matrix.mdx) and
+# opens (or updates) one PR there. scripts/sync-docs-matrix.mjs does the
+# rewrite. See docs/compatibility-matrix.md for what is and isn't synced.
+#
+# Auth: DOCS_SYNC_TOKEN, the same secret sync-tutorials.yml uses (see the note
+# there and in docs/tutorials.md).
+
+# Lock down top-level permissions. Grant per-job.
+permissions: {}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'toolchain.json'
+      - 'scripts/sync-docs-matrix.mjs'
+      - 'scripts/docs-matrix.mjs'
+      - '.github/workflows/sync-docs-matrix.yml'
+  workflow_dispatch: {}   # manual re-sync (e.g. after the docs PR was closed by mistake)
+
+# Every run writes the full current pins, so only the latest push matters;
+# cancel any in-flight sync superseded by a newer one.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  sync-docs-matrix:
+    # Guard manual dispatches: running from a stale branch would force-push
+    # that branch's pins over the reused sync/examples-toolchain PR branch.
+    # The repository guard keeps it inert in midnight-examples-mirror, which
+    # receives this file through mirror.yml but has no DOCS_SYNC_TOKEN.
+    if: github.repository == 'midnightntwrk/midnight-examples' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read              # checkout this repo; the docs repo uses DOCS_SYNC_TOKEN
+    steps:
+      - name: Verify docs token is configured
+        env:
+          DOCS_TOKEN: ${{ secrets.DOCS_SYNC_TOKEN }}
+        run: |
+          if [ -z "$DOCS_TOKEN" ]; then
+            echo "::error::DOCS_SYNC_TOKEN is not set. Add it as a repository secret: a token that can push branches and open PRs on midnightntwrk/midnight-docs (see docs/tutorials.md)."
+            exit 1
+          fi
+
+      - name: Checkout midnight-examples
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Checkout midnight-docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: midnightntwrk/midnight-docs
+          token: ${{ secrets.DOCS_SYNC_TOKEN }}
+          path: docs
+          # create-pull-request receives the token explicitly; don't leave the
+          # token sitting in docs/.git/config for the rest of the job.
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  #v7.1.0
+        with:
+          node-version-file: source/.nvmrc
+
+      # Fails (and opens no PR) if the docs matrix no longer has a row, section
+      # or field the script writes: fix scripts/docs-matrix.mjs to match.
+      - name: Write toolchain pins into the docs matrix
+        id: sync
+        run: |
+          node source/scripts/sync-docs-matrix.mjs --docs docs
+          echo "Resulting changes in midnight-docs:"
+          git -C docs status --short
+
+      - name: Create pull request
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          path: docs
+          token: ${{ secrets.DOCS_SYNC_TOKEN }}
+          add-paths: |
+            docs/relnotes/support-matrix.json
+            docs/relnotes/support-matrix.mdx
+          commit-message: 'docs: update compatibility matrix from ${{ github.repository }}@${{ github.sha }}'
+          title: 'docs: update compatibility matrix from midnight-examples toolchain'
+          body: |
+            Automated PR writing the client versions pinned in [midnight-examples' `toolchain.json`](${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/toolchain.json) into the compatibility matrix (`support-matrix.json` and the three tables in `support-matrix.mdx`), in every network column.
+
+            ${{ steps.sync.outputs.summary }}
+
+            Before merging:
+
+            - [ ] Each new version has been tested against Preview, Preprod and Mainnet (the examples' CI runs on a local devnet only).
+            - [ ] The matrix page's intro prose, Known incompatible combinations, and release notes reflect the move, if needed.
+
+            The sync writes only the client rows that `toolchain.json` pins: Compact devtools, Compact toolchain, Compact runtime, On-chain runtime, Wallet SDK, Midnight.js, testkit-js, DApp Connector API and Proof server. It never touches Node, Indexer, Compact JS or Platform JS. A later sync overwrites hand edits to the synced rows' versions, so change those pins in midnight-examples (see [docs/compatibility-matrix.md](${{ github.server_url }}/${{ github.repository }}/blob/main/docs/compatibility-matrix.md)).
+
+            - Source commit: ${{ github.repository }}@${{ github.sha }}
+            - Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          branch: sync/examples-toolchain
+          delete-branch: true

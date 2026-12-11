@@ -62,7 +62,7 @@ midnight-examples/
 │   ├── sim/              # @midnightntwrk/mnkit-sim: in-memory contract harness for *.sim.test.ts
 │   └── coins/            # @midnightntwrk/mnkit-coins: shielded-coin helpers for tests
 ├── experimental/q2-ledger9/ # Q2 2026 stagenet suites and the Ledger 9 compatibility matrix
-├── docs/                 # tutorials sync, Compact patterns and gotchas, the generation flow
+├── docs/                 # tutorials and compatibility-matrix syncs, Compact patterns and gotchas, the generation flow
 ├── scripts/              # repo tooling: compile, toolchain check, scaffolders, CI path rules
 ├── toolchain.json        # the one toolchain pin (`npm run toolchain:check`)
 ├── tsconfig.base.json    # shared TypeScript compiler options
@@ -78,7 +78,9 @@ All examples are frozen on one generation. Do not bump these piecemeal;
 version changes happen in a coordinated pass. The pins live in
 [`toolchain.json`](toolchain.json): change them there first, then run
 `npm run toolchain:check`, which fails until this table, `ci.yaml`, `.nvmrc`, every
-`compose.yml`, `package.json` and contract pragma agree.
+`compose.yml`, `package.json` and contract pragma agree. Once the change is
+merged, the docs site's compatibility matrix follows through an automated
+midnight-docs PR (see [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md)).
 
 | Component | Version |
 |---|---|
