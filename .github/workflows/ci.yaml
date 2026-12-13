@@ -430,19 +430,16 @@ jobs:
       matrix:
         fixture: [hello-world, private-tip-jar]
         upgrade: [false]
+        # The upgrade test: scaffold with the last published mnkit from npm,
+        # then `mnkit upgrade` to this one (scripts/mnkit-e2e.sh
+        # --upgrade-from). Move MNKIT_UPGRADE_FROM to each new release once
+        # it is on npm.
+        include: [{ fixture: private-tip-jar, upgrade: true }]
         # hello-world also compiles once on a machine without Compact, so
         # `mnkit compile` installs the CLI and compiler (--fresh-compact).
-        # The upgrade test (scaffold with the previous mnkit, then `mnkit
-        # upgrade` to this one: scripts/mnkit-e2e.sh --upgrade-from) is off:
-        # every earlier mnkit is on Ledger 8 and was never published, and 0.2.0
-        # ships on Ledger 9 with no Ledger 8 upgrade path.
-        # TODO(mnkit 0.2.0 on npm): add back
-        #   include: [{ fixture: private-tip-jar, upgrade: true }]
-        # with MNKIT_UPGRADE_FROM set to 0.2.0, then to the previous release.
-        # Then delete the Yarn install branch in scripts/mnkit-e2e.sh.
     env:
       RUN: ${{ needs.changes.outputs.mnkit }}
-      MNKIT_UPGRADE_FROM: ''
+      MNKIT_UPGRADE_FROM: '0.2.0'
     steps:
       - name: Nothing to check
         if: env.RUN != 'true'

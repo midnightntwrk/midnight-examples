@@ -151,13 +151,8 @@ if [ -n "$UPGRADE_FROM" ]; then
     echo "▶ packing mnkit at $UPGRADE_FROM (a worktree in $OLD_SRC) into $OLD_PKGS"
     git -C "$REPO" worktree remove --force "$OLD_SRC" 2> /dev/null || rm -rf "$OLD_SRC"
     git -C "$REPO" worktree add --detach "$OLD_SRC" "$UPGRADE_FROM" > /dev/null
-    # Commits before the move to npm install with Yarn. Delete this branch once
-    # MNKIT_UPGRADE_FROM in ci.yaml is a published (npm-era) version.
-    if [ -f "$OLD_SRC/package-lock.json" ]; then
-      (cd "$OLD_SRC" && npx --yes "npm@$(node -p "require('$REPO/toolchain.json').npmCli")" ci > /dev/null)
-    else
-      (cd "$OLD_SRC" && corepack yarn install --immutable > /dev/null)
-    fi
+    [ -f "$OLD_SRC/package-lock.json" ] || { echo "✖ $UPGRADE_FROM has no package-lock.json (a commit from before the move to npm); upgrade from 0.2.0 or later" >&2; exit 1; }
+    (cd "$OLD_SRC" && npx --yes "npm@$(node -p "require('$REPO/toolchain.json').npmCli")" ci > /dev/null)
     rm -rf "$OLD_PKGS" && mkdir -p "$OLD_PKGS"
     for p in mnkit fast-sync sim coins; do
       (cd "$OLD_SRC/packages/$p" && npm pack --silent --pack-destination "$OLD_PKGS" > /dev/null)
