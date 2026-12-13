@@ -349,6 +349,9 @@ jobs:
       - name: Docs matrix sync unit tests
         run: node --test scripts/docs-matrix.test.mjs
 
+      - name: CI path rules unit tests (scripts/ci-changes.mjs)
+        run: node --test scripts/ci-changes.test.mjs
+
       - name: Compiled test fixtures match the pinned compiler
         run: npm run fixtures:regen -- --check
 
