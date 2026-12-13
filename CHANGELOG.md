@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## mnkit 0.2.0 (unreleased)
 
-The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-wallet`, `@midnightntwrk/mnkit-sim` and `@midnightntwrk/mnkit-coins`. All four share one version. Release candidates (`0.2.0-rc.2`, `0.2.0-rc.3`, `0.2.0-rc.4`) go to the `next` dist-tag first; `0.2.0-rc.1` was never published.
+The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-wallet`, `@midnightntwrk/mnkit-sim` and `@midnightntwrk/mnkit-coins`. All four share one version. Release candidates (`0.2.0-rc.2` through `0.2.0-rc.5`) go to the `next` dist-tag first; `0.2.0-rc.1` was never published.
 
 ### Added
 
@@ -60,3 +60,5 @@ The first npm release of `mnkit` and its runtime packages `@midnightntwrk/mnkit-
 ### Fixed
 
 - A project fresh from `mnkit init` typechecks again (0.2.0-rc.4, [issue 148](https://github.com/midnightntwrk/midnight-examples/issues/148)). Its contract has no circuits yet, and Midnight.js 6 then types its providers with no circuit ids, which `MidnightProviders<any>` doesn't satisfy, so `deployContract` fell through to the Ledger 8 overload and `npm run typecheck` (and `validate`) failed in the devnet test. The template's devnet test and the deploy tests `mnkit derive` writes for other contracts narrow the providers to `Ledger9ContractProviders<Contract>`; the deploy options are still checked against the contract. `scripts/mnkit-e2e.sh` now typechecks and runs `test:sim` on a bare project, and on one with a second contract without circuits, before the fixtures.
+- `mnkit add ui` stops before it writes `ui/` when npm is 11.2.0 through 11.17.x (0.2.0-rc.5, [issue 151](https://github.com/midnightntwrk/midnight-examples/issues/151)). Those npm releases skip the project's overrides when they install a workspace, so `ui/` got `@swc/core` 1.16 under `vite-plugin-top-level-await` and `npm run build --workspace ui` failed with ``missing field `type` ``. npm 10, 11.0, 11.1 and 11.18 or later are fine; the fix is in [npm/cli PR 9673](https://github.com/npm/cli/pull/9673). `scripts/mnkit-e2e.sh` now checks the `@swc/core` and `uuid` versions the plugin gets.
+- `mnkit add ui` on a contract with no proof-needing circuits says to add an exported circuit, instead of sending you to `npm run compile`, which writes no keys for it (0.2.0-rc.5, [issue 150](https://github.com/midnightntwrk/midnight-examples/issues/150)).
