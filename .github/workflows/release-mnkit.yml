@@ -211,16 +211,28 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
 
-      - name: Wait until npm serves the new version
+      # The metadata shows a new version before its tarball downloads, and a
+      # tarball request that 404s is cached for up to 5 minutes (mnkit 0.2.0's
+      # first smoke run failed that way). So wait for every package's tarball
+      # URL, the one npx fetches, to answer 200.
+      - name: Wait until npm serves the new version and its tarballs
         env:
           VERSION: ${{ needs.publish.outputs.version }}
         run: |
-          for i in $(seq 1 60); do
-            npm view "mnkit@$VERSION" version && npm view "@midnightntwrk/mnkit-wallet@$VERSION" version && exit 0
-            sleep 10
+          set -uo pipefail
+          for name in mnkit @midnightntwrk/mnkit-wallet @midnightntwrk/mnkit-sim @midnightntwrk/mnkit-coins; do
+            url=
+            for i in $(seq 1 90); do
+              [ -n "$url" ] || url=$(npm view "$name@$VERSION" dist.tarball 2>/dev/null || true)
+              if [ -n "$url" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$url")" = 200 ]; then
+                echo "$name@$VERSION: $url"
+                continue 2
+              fi
+              sleep 10
+            done
+            echo "::error::$name@$VERSION's tarball is not downloadable from npm after 15 minutes"
+            exit 1
           done
-          echo "::error::mnkit@$VERSION is not on npm after 10 minutes"
-          exit 1
 
       - name: npx mnkit init, derive, test:sim and validate on a local network from npm
         run: bash scripts/mnkit-e2e.sh --from-registry "$VERSION" --devnet hello-world
