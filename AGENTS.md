@@ -148,6 +148,9 @@ for a newcomer is the [Learning path](README.md#learning-path) in the root READM
   `examples/<name>/` or a shared input changed (the `ui` and `mnkit-e2e` jobs
   are gated the same way). The rules are in `scripts/ci-changes.mjs`: if an
   example starts reading a file outside its folder, add that file to `SHARED`.
+  A `package-lock.json` change that only moves workspace package versions (an
+  mnkit release bump) runs `mnkit-e2e` alone; its tests are
+  `scripts/ci-changes.test.mjs`.
 - A browser frontend is **phase 2**: after the in-memory gate (`typecheck`,
   `test:sim`, `npm run spec:lint`), run `npm run new:ui <name>` (or let
   `npm run pipeline <name>` do it); never hand-copy another UI. Use-case code
