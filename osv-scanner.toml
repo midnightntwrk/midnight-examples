@@ -1,0 +1,45 @@
+# Licence waivers for the scan workflow's osv-scanner (upload-sarif-github-action v2).
+# Both chains come from Midnight's own SDK packages, so these examples cannot
+# swap them out. They are installed from npm, and this repository vendors or
+# bundles none of them. The same waivers are in experimental/q2-ledger9/osv-scanner.toml.
+
+# GPL-3.0-only light-client provider of @polkadot/rpc-provider (an optional
+# dependency), pulled in by @midnightntwrk/wallet-sdk and mnkit-wallet. Never
+# loaded: the examples connect to the node over WsProvider.
+[[PackageOverrides]]
+name = "@substrate/connect"
+ecosystem = "npm"
+license.ignore = true
+reason = "Optional GPL light-client provider of @polkadot/rpc-provider via Midnight's wallet SDK; never loaded (WsProvider only), not bundled"
+
+[[PackageOverrides]]
+name = "@substrate/connect-extension-protocol"
+ecosystem = "npm"
+license.ignore = true
+reason = "Optional GPL light-client provider of @polkadot/rpc-provider via Midnight's wallet SDK; never loaded (WsProvider only), not bundled"
+
+[[PackageOverrides]]
+name = "@substrate/connect-known-chains"
+ecosystem = "npm"
+license.ignore = true
+reason = "Optional GPL light-client provider of @polkadot/rpc-provider via Midnight's wallet SDK; never loaded (WsProvider only), not bundled"
+
+# GPL-3.0-or-later SCALE codec of @midnightntwrk/wallet-sdk-address-format,
+# reached through midnight-js. An upstream SDK dependency, not redistributed here.
+[[PackageOverrides]]
+name = "@subsquid/scale-codec"
+ecosystem = "npm"
+license.ignore = true
+reason = "GPL SCALE codec of @midnightntwrk/wallet-sdk-address-format via midnight-js; upstream SDK dependency, installed from npm, not bundled here"
+
+[[PackageOverrides]]
+name = "@subsquid/util-internal-hex"
+ecosystem = "npm"
+license.ignore = true
+reason = "GPL SCALE codec of @midnightntwrk/wallet-sdk-address-format via midnight-js; upstream SDK dependency, installed from npm, not bundled here"
+
+[[PackageOverrides]]
+name = "@subsquid/util-internal-json"
+ecosystem = "npm"
+license.ignore = true
+reason = "GPL SCALE codec of @midnightntwrk/wallet-sdk-address-format via midnight-js; upstream SDK dependency, installed from npm, not bundled here"
