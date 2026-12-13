@@ -39,8 +39,9 @@ edit examples/<name>/tutorials/ → PR merged to main → workflow opens a midni
 - All synced examples share one docs branch, `sync/examples-tutorials`, so
   successive merges here update a single open docs PR.
 - The workflow authenticates to midnight-docs with the `DOCS_SYNC_TOKEN` repo
-  secret: a fine-grained PAT owned by DevRel, scoped to midnight-docs only,
-  with Contents and Pull requests set to read & write. The sync PR is authored
+  secret, which the [compatibility matrix sync](compatibility-matrix.md) uses
+  too: a fine-grained PAT owned by DevRel, scoped to midnight-docs only, with
+  Contents and Pull requests set to read & write. The sync PR is authored
   by the token's owner, so someone else must approve it. A personal token
   expires and leaves with its owner, so this is interim: an org-owned GitHub
   App should replace it. Until then, rotate the token before it expires

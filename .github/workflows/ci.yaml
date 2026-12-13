@@ -346,6 +346,9 @@ jobs:
       - name: Engine unit tests (scripts/lib)
         run: npm run test:engine
 
+      - name: Docs matrix sync unit tests
+        run: node --test scripts/docs-matrix.test.mjs
+
       - name: Compiled test fixtures match the pinned compiler
         run: npm run fixtures:regen -- --check
 

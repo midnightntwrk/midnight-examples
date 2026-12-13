@@ -20,7 +20,9 @@ truth over your own recollection of Midnight/Compact APIs.
   hides `*.compact`.
 - **Keep the toolchain pinned.** Do not bump `@midnight-ntwrk/*`, the compiler,
   Node, or npm versions for a single example. Version moves are a coordinated
-  repo-wide pass.
+  repo-wide pass. Merging a `toolchain.json` change opens a midnight-docs PR
+  that updates the compatibility matrix
+  ([`docs/compatibility-matrix.md`](docs/compatibility-matrix.md)).
 - **Leave the root `vite` (6.x, hoisted), `bn.js` (5.2.5) and `uuid` (override)
   pins alone.** Each prevents a real breakage; why is in
   [`docs/dependency-pins.md`](docs/dependency-pins.md).
