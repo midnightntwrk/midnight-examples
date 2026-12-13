@@ -87,8 +87,16 @@ export function networkPins(tc) {
   ];
 }
 
+// Literal regexes per field (no `new RegExp` on interpolated text).
+const FIELD_RE = {
+  version: /("version":\s*)(null|"[^"]*")/,
+  tag: /("tag":\s*)(null|"[^"]*")/,
+  containerTag: /("containerTag":\s*)(null|"[^"]*")/,
+};
+
 const setField = (line, field, value) => {
-  const re = new RegExp(`("${field}":\\s*)(null|"[^"]*")`);
+  const re = FIELD_RE[field];
+  if (!re) throw new Error(`unknown field "${field}"`);
   if (!re.test(line)) throw new Error(`no "${field}" in: ${line.trim()}`);
   return line.replace(re, (_, pre) => `${pre}${JSON.stringify(value)}`);
 };
@@ -97,8 +105,18 @@ const applyRewrites = (text, rewrites = []) =>
   rewrites.reduce((t, [re, to]) => t.replace(re, to), text);
 
 /** Each rewrite's first match in `text`, by label, for reporting. */
+const firstMatch = (re, text) => {
+  re.lastIndex = 0;
+  const m = re.exec(text);
+  re.lastIndex = 0;
+  return m?.[0];
+};
+
 const rewriteMatches = (text, rewrites = []) =>
-  Object.fromEntries(rewrites.map(([re, , label]) => [label, text.match(new RegExp(re.source))?.[0]]));
+  Object.fromEntries(rewrites.map(([re, , label]) => [label, firstMatch(re, text)]));
+
+// A network's entry on one line: `"preview": { ... },`. Group 1 is the network.
+const NETWORK_LINE = /^\s*"([^"]+)":\s*\{.*\},?\s*$/;
 
 /**
  * Rewrites support-matrix.json's pinned rows in every network.
@@ -118,7 +136,7 @@ export function updateMatrixJson(text, pins) {
     let end = lines.findIndex((l, i) => i > start && l.includes('"component":'));
     if (end < 0) end = lines.length;
     for (const net of networks) {
-      const i = lines.findIndex((l, j) => j > start && j < end && new RegExp(`^\\s*"${net}":\\s*\\{.*\\},?\\s*$`).test(l));
+      const i = lines.findIndex((l, j) => j > start && j < end && NETWORK_LINE.exec(l)?.[1] === net);
       if (i < 0) throw new Error(`support-matrix.json: "${pin.component}" has no one-line "${net}" entry`);
       let line = setField(lines[i], 'version', pin.version);
       if (pin.tag) line = setField(line, 'tag', pin.tag(pin.version));
