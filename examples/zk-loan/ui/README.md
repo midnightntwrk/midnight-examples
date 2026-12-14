@@ -19,8 +19,9 @@ accept or decline `Proposed` offers.
   and proof-server URLs, and balances/submits every transaction.
 - The attestation API running: `npm run attestation:start` in `examples/zk-loan`
   (defaults to `http://localhost:4000`). Register its key on-chain as admin
-  (`registerProvider`) before requesting a loan. The UI does not do that; use
-  the key it prints at startup.
+  (`registerProvider`) before requesting a loan. The UI does not do that, and
+  on a contract deployed from the UI it can't be done at all (see the known
+  limitation below). Use the key it prints at startup.
 
 ## Known limitation: loans fail on a contract you deploy here
 

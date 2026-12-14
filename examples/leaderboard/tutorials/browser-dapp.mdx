@@ -362,7 +362,8 @@ entry.
 
 If this browser's key didn't make the entry, the circuit's `assert` fails while Midnight.js runs
 the circuit in the browser. That happens before Lace generates a proof, so the DApp submits
-nothing, and the UI shows `This entry does not belong to your wallet.`
+nothing, and the UI shows `This entry does not belong to your wallet.` The message says wallet,
+but it means this browser's key.
 
 :::caution[Proofs only work from the same browser]
 The key that proves ownership is the one the DApp stored in this browser's `localStorage`, not a
