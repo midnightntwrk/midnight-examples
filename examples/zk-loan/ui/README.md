@@ -22,6 +22,19 @@ accept or decline `Proposed` offers.
   (`registerProvider`) before requesting a loan. The UI does not do that; use
   the key it prints at startup.
 
+## Known limitation: loans fail on a contract you deploy here
+
+The UI can't register an attestation provider, and on a contract you deploy
+from the UI nothing else can either. The deployer becomes admin, and the admin
+key comes from a secret that lives only in that browser tab's memory. The UI
+can't export it. So every loan request on a UI-deployed contract fails with
+`Attestation provider not registered`.
+
+To see a loan go through end to end, run the test suite instead:
+`npm run env:up && npm run wait:dust && npm run test:local` in
+`examples/zk-loan`. It registers the provider as admin before it requests
+loans.
+
 ## Run
 
 ```bash
