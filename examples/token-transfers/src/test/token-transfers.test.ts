@@ -110,7 +110,8 @@ describe(`Token Transfers Contract (${network})`, () => {
     return last;
   }
 
-  // The NIGHT/native token type is the all-zero 32-byte token color.
+  // The NIGHT/native token type (nativeToken() in Compact) is the all-zero
+  // 32-byte token color.
   const NIGHT = '0'.repeat(64);
 
   // The test wallet's own addresses, as the { bytes } structs circuits expect.
@@ -370,6 +371,6 @@ describe(`Token Transfers Contract (${network})`, () => {
   // together with its Merkle-tree index in the on-chain Zswap commitment tree.
   // Obtaining that index for a contract-held coin needs Zswap-state bookkeeping
   // beyond this single-wallet harness; mintAndSendShielded already covers
-  // sendShielded for a freshly minted coin (mt_index 0).
+  // sendImmediateShielded, the same send for a coin minted in that call.
   it.skip('sendShieldedToUser (requires a contract-held qualified shielded coin)', () => {});
 });

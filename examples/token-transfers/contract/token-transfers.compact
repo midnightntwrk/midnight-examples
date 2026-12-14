@@ -2,7 +2,8 @@ pragma language_version 0.29;
 
 import CompactStandardLibrary;
 
-// Mint using mintUnshieldedToken() + receiveUnshielded()
+// Mint an unshielded token to this contract with mintUnshieldedToken(). Minting
+// to kernel.self() also receives the tokens, so no receiveUnshielded() call.
 export circuit mintAndReceive(amount: Uint<64>): Bytes<32> {
     const domain = pad(32, "simple:receive");
 
@@ -34,12 +35,12 @@ export circuit receiveTokens(amount: Uint<128>): [] {
 }
 
 export circuit receiveNightTokens(amount: Uint<128>): [] {
-   receiveUnshielded(default<Bytes<32>>, disclose(amount));
+   receiveUnshielded(nativeToken(), disclose(amount));
 }
 
 export circuit sendNightTokensToUser(amount: Uint<64>, user_addr: UserAddress): [] {
     sendUnshielded(
-        default<Bytes<32>>,
+        nativeToken(),
         disclose(amount) as Uint<128>,
         right<ContractAddress, UserAddress>(disclose(user_addr))
     );
@@ -59,6 +60,6 @@ export circuit mintShieldedToSelf(domainSep: Bytes<32>, value: Uint<64>, nonce: 
 
 export circuit mintAndSendShielded(domainSep: Bytes<32>, mintValue: Uint<64>, mintNonce: Bytes<32>, publicKey: ZswapCoinPublicKey, sendValue: Uint<128>): ShieldedSendResult {
   const coin = mintShieldedToken(disclose(domainSep), disclose(mintValue), disclose(mintNonce), right<ZswapCoinPublicKey, ContractAddress>(kernel.self()));
-  const qualified = QualifiedShieldedCoinInfo { nonce: coin.nonce, color: coin.color, value: coin.value, mt_index: 0 as Uint<64> };
-  return sendShielded(qualified, left<ZswapCoinPublicKey, ContractAddress>(disclose(publicKey)), disclose(sendValue));
+  // The coin was created in this transaction, so it has no Merkle tree index yet.
+  return sendImmediateShielded(coin, left<ZswapCoinPublicKey, ContractAddress>(disclose(publicKey)), disclose(sendValue));
 }

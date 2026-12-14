@@ -9,11 +9,11 @@
 - Minting and moving **unshielded tokens**: `mintUnshieldedToken`,
   `sendUnshielded`, `receiveUnshielded`, with a token color derived from a domain
   separator via `tokenType`.
-- Handling the native **NIGHT** token, whose color is `default<Bytes<32>>`, for
+- Handling the native **NIGHT** token, whose color is `nativeToken()`, for
   send and receive.
 - **Shielded (zswap) coins**: `mintShieldedToken`, `sendShielded`,
-  `receiveShielded`, and assembling a `QualifiedShieldedCoinInfo` from a minted
-  `ShieldedCoinInfo`.
+  `receiveShielded`, and `sendImmediateShielded` for a coin minted in the same
+  transaction.
 - Addressing recipients with `left`/`right<ContractAddress, UserAddress>` (and
   the zswap equivalents) and referring to the contract itself via `kernel.self()`.
 - Where `disclose()` is required to move parameter values into public token

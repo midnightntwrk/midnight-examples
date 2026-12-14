@@ -145,8 +145,9 @@ export async function receiveShieldedTokens(
  * Circuit `sendShieldedToUser(input, publicKey, value)`. The panel doesn't
  * call it: `input` is a QualifiedShieldedCoinInfo, a coin the contract already
  * holds plus its index in the Zswap commitment tree, and neither the Node test
- * nor this UI tracks the contract's coins. mintAndSendShielded covers
- * sendShielded for a freshly minted coin. Kept for the type checks.
+ * nor this UI tracks the contract's coins. mintAndSendShielded covers the
+ * same send for a freshly minted coin, through sendImmediateShielded. Kept
+ * for the type checks.
  */
 export async function sendShieldedToUser(
   contract: TokenTransfersContract,
