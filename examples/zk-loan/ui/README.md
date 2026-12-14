@@ -18,10 +18,11 @@ accept or decline `Proposed` offers.
   (default **preprod**) and funded with tDUST. The wallet supplies the indexer
   and proof-server URLs, and balances/submits every transaction.
 - The attestation API running: `npm run attestation:start` in `examples/zk-loan`
-  (defaults to `http://localhost:4000`). Register its key on-chain as admin
-  (`registerProvider`) before requesting a loan. The UI does not do that, and
-  on a contract deployed from the UI it can't be done at all (see the known
-  limitation below). Use the key it prints at startup.
+  (defaults to `http://localhost:4000`). A loan request only succeeds if the
+  admin has registered this API's key on-chain with `registerProvider`. Nothing
+  in this repo does that for the UI, and on a contract deployed from the UI it
+  can't be done at all (see
+  [the known limitation](#known-limitation-loans-fail-on-a-contract-you-deploy-here)).
 
 ## Known limitation: loans fail on a contract you deploy here
 
