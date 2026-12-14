@@ -77,7 +77,9 @@ The ledger is exactly `scores` and `nextId`.
 
 ```bash
 npm run typecheck && npm run test:sim     # seconds, no Docker
-npm run proof:up && npm run test:preview  # the network suite
+npm run env:up && npm run wait:dust       # the local devnet
+npm run test:local                        # the network suite on it
+npm run proof:up && npm run test:preview  # the same suite on Preview
 cd ui && npm run build                    # the static site, in ui/dist
 ```
 
