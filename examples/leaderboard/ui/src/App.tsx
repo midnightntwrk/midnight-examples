@@ -59,7 +59,7 @@ function friendlyError(e: any): string {
   // Extract message from nested Effect-TS FiberFailure errors
   const msg = extractErrorMessage(e);
   if (msg.includes('User rejected')) return 'Transaction cancelled.';
-  if (msg.includes('not the owner')) return 'This entry does not belong to your wallet.';
+  if (msg.includes('not the owner')) return "This entry was not made with this browser's key.";
   if (msg.includes('entry not found')) return 'Entry not found on the leaderboard.';
   if (msg.includes('Failed to fetch') || msg.includes('Failed Proof Server')) return 'Could not reach the proof server. Check your connection and try again.';
   if (msg.includes('mismatched verifier keys')) return 'Contract version mismatch. Try deploying a new leaderboard.';
@@ -110,7 +110,10 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<number | null>(null);
-  const [verifiedIds, setVerifiedIds] = useState<Set<number>>(new Set());
+  // Entries proven in this session, with the contract they were proven on. An
+  // entry id on one leaderboard says nothing about the same id on another.
+  const [verified, setVerified] = useState<{ contract: string; ids: Set<number> }>({ contract: '', ids: new Set() });
+  const verifiedIds = verified.contract === contractAddress ? verified.ids : new Set<number>();
 
   const managerRef = useRef<BrowserLeaderboardManager | null>(null);
 
@@ -282,7 +285,10 @@ export default function App() {
         });
       });
       await result.api.verifyOwnership(entryId);
-      setVerifiedIds(prev => new Set(prev).add(entryId));
+      setVerified(prev => ({
+        contract: contractAddress,
+        ids: new Set(prev.contract === contractAddress ? prev.ids : []).add(entryId),
+      }));
     } catch (e: any) {
       setError(friendlyError(e));
     } finally {

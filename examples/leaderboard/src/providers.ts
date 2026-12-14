@@ -30,7 +30,7 @@ import { type LeaderboardCircuitKeys, type LeaderboardProviders } from '../api/i
 /** The compiler output directory, which holds the circuits' keys and ZKIR. */
 export const zkConfigPath = fileURLToPath(new URL('../contract/managed/leaderboard', import.meta.url));
 
-// How long a built transaction stays valid, in seconds (Midnight.js 5's
+// How long a built transaction stays valid, in seconds (Midnight.js 6's
 // `config.ttlSeconds`).
 const TX_TTL_SECONDS = Number(process.env['MIDNIGHT_TX_TTL_SECONDS'] ?? 3600);
 
@@ -55,7 +55,7 @@ export function buildProviders(wallet: MidnightWalletProvider, config: NetworkCo
       config.proofServer,
       zkConfigProvider,
     ),
-    // Midnight.js 5 providers are tagged with the ledger eras they serve. The
+    // Midnight.js 6 providers are tagged with the ledger eras they serve. The
     // wallet is ledger 9 only; these lift it into the tagged interfaces.
     walletProvider: createLedger9WalletProvider(wallet),
     midnightProvider: createLedger9MidnightProvider((tx) => wallet.submitTx(tx)),

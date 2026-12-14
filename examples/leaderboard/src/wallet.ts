@@ -67,7 +67,7 @@ import type { Logger } from 'pino';
 type UnboundTransaction = Transaction<SignatureEnabled, Proof, PreBinding>;
 
 /**
- * Midnight.js 5 passes transactions as era-tagged byte handles. Decode a proven
+ * Midnight.js 6 passes transactions as era-tagged byte handles. Decode a proven
  * one into the ledger 9 transaction the wallet SDK balances.
  */
 export function unboundFromHandle(handle: LedgerTransaction<'Unbound'>): UnboundTransaction {
