@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `packages/mnkit` README: it said every mnkit command exits 2 on an error. `validate` exits with the code of the step that failed, which can be 1, so the README now says that and keeps the "1 means behind" rule to `upgrade --check`.
 - `examples/leaderboard` turns on the wallet SDK's `skipLedgerV8DustHistory`, as the other examples do, so a new wallet's first sync on preprod skips the Ledger 8 DUST history (about 6 minutes instead of about 70). It was added on its own branch and missed the change that turned it on everywhere else.
 - Saved wallet state (`.wallet-state/`) is checked before it is restored: each save records the indexer's host and its tip (height and block hash), and a state from another indexer, or from a chain that was reset since (Preview kept its genesis hash through the 6 November reset), is not restored, so that wallet syncs from genesis. Files saved before this change are restored once and stamped on their next save ([issue 91](https://github.com/midnightntwrk/midnight-examples/issues/91)).
 - `examples/shielded-chips`: the "Alice burns from the treasury" end-to-end test runs again. It was skipped on Ledger 9 because the node rejected `burnFromTreasury` with `Custom error: 104` ([midnight-ledger issue 839](https://github.com/midnightntwrk/midnight-ledger/issues/839)); the 1.1-patch's ledger-v9 1.0.2 fixes that on the client side, and the test passes on Preview.
