@@ -18,9 +18,24 @@ accept or decline `Proposed` offers.
   (default **preprod**) and funded with tDUST. The wallet supplies the indexer
   and proof-server URLs, and balances/submits every transaction.
 - The attestation API running: `npm run attestation:start` in `examples/zk-loan`
-  (defaults to `http://localhost:4000`). Register its key on-chain as admin
-  (`registerProvider`) before requesting a loan. The UI does not do that; use
-  the key it prints at startup.
+  (defaults to `http://localhost:4000`). A loan request only succeeds if the
+  admin has registered this API's key on-chain with `registerProvider`. Nothing
+  in this repo does that for the UI, and on a contract deployed from the UI it
+  can't be done at all (see
+  [the known limitation](#known-limitation-loans-fail-on-a-contract-you-deploy-here)).
+
+## Known limitation: loans fail on a contract you deploy here
+
+The UI can't register an attestation provider, and on a contract you deploy
+from the UI nothing else can either. The deployer becomes admin, and the admin
+key comes from a secret that lives only in that browser tab's memory. The UI
+can't export it. So every loan request on a UI-deployed contract fails with
+`Attestation provider not registered`.
+
+To see a loan go through end to end, run the test suite instead:
+`npm run env:up && npm run wait:dust && npm run test:local` in
+`examples/zk-loan`. It registers the provider as admin before it requests
+loans.
 
 ## Run
 
