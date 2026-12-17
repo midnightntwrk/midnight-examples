@@ -8,15 +8,18 @@
 
 - A **commit-reveal** scheme: the organizer commits to a hidden reserve price
   with `persistentCommit` in the constructor and reveals it later, with `assert`
-  guarding against changing the committed value.
+  guarding against changing the committed value. `claimWin` enforces the revealed
+  reserve, so it can't run before `revealWin`.
 - **`sealed` ledger** fields for state set once and never mutated (organizer key,
   hidden reserve, max bids, deposit amount).
-- A ledger **state machine** (`AuctionState`: `RECEIVE → OPEN → CLOSED → PAID`)
-  that gates which circuit may run in each phase.
+- A ledger **state machine** (`AuctionState`: `RECEIVE → OPEN → CLOSED → REVEALED →
+  PAID`) that gates which circuit may run in each phase. An auction that doesn't
+  meet its reserve ends in `REVEALED`.
 - **Unlinkable, DApp-specific public keys** derived from a witness secret via
   `persistentHash` with a domain tag, used for organizer/bidder authorization.
 - **Unshielded token** flows: an organizer NIGHT deposit, minting the auctioned
-  NFT, and settlement payouts to winner and organizer
+  NFT, settlement payouts to winner and organizer, and the return of the deposit
+  and unsold NFT
   (`mintUnshieldedToken` / `sendUnshielded` / `receiveUnshielded`).
 - Bidding logic over a `Map<Bytes<32>, Uint<16>>`: unique bidders, overwriting
   raise-only bids, and high-bid tracking.
@@ -25,12 +28,14 @@
 
 - `contract/silent-auction.compact` (committed), `contract/index.ts`
   (+ `contract/witnesses.ts` when the contract declares witnesses).
-- `src/` harness; `src/test/silent-auction.test.ts`.
+- `src/` harness; `src/test/silent-auction.test.ts` (devnet, real balances) and
+  `src/test/silent-auction.sim.test.ts` (in memory, the reserve price rules).
 
 ## Run
 
 ```bash
 npm run compile
+npm run test:sim
 npm run env:up && npm run wait:dust
 npm run test:local
 npm run env:down

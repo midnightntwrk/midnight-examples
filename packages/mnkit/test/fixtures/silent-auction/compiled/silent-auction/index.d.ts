@@ -1,6 +1,11 @@
 import type * as __compactRuntime from '@midnight-ntwrk/compact-runtime';
 
-export enum AuctionState { CLOSED = 0, OPEN = 1, RECEIVE = 2, PAID = 3 }
+export enum AuctionState { CLOSED = 0,
+                           OPEN = 1,
+                           RECEIVE = 2,
+                           PAID = 3,
+                           REVEALED = 4
+}
 
 export type Witnesses<PS> = {
   localSk(context: __compactRuntime.WitnessContext<Ledger, PS>): [PS, Uint8Array];

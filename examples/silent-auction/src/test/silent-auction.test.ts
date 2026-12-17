@@ -30,6 +30,9 @@
  * real too: the organizer deposits NIGHT and mints the NFT, the winning bidder
  * pays their bid and receives the NFT, and the organizer is paid out. Each
  * assertion checks the relevant wallet's own synced balance.
+ *
+ * A second, shorter auction ends below its reserve: nobody can claim, and the
+ * organizer gets the deposit and the NFT back.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
@@ -415,7 +418,22 @@ describe(`Silent Auction Contract (${network})`, () => {
     expect(state.publicPrice).toEqual(0n); // still unrevealed
   });
 
-  it('reveals the true reserve price (highest bid clears the reserve)', async () => {
+  it('rejects claimWin from the highest bidder before the reserve is revealed', async () => {
+    await expect(
+      submitCallTx(bidderTwoProviders, {
+        compiledContract: CompiledSilentAuctionContract,
+        contractAddress,
+        privateStateId: PRIVATE_STATE_IDS.BIDDER_TWO,
+        circuitId: 'claimWin',
+        args: [userAddress(bidderTwoWallet)],
+      }),
+    ).rejects.toThrow('The reserve price has not been revealed');
+
+    const state = await queryLedger();
+    expect(state.auctionState).toEqual(AuctionState.CLOSED);
+  });
+
+  it('reveals the true reserve price, which the highest bid meets (CLOSED -> REVEALED)', async () => {
     const res = await submitCallTx(organizerProviders, {
       compiledContract: CompiledSilentAuctionContract,
       contractAddress,
@@ -430,7 +448,7 @@ describe(`Silent Auction Contract (${network})`, () => {
     // Highest bid (20) clears the reserve (5), so the sale proceeds and the
     // deposit is NOT refunded here — it is returned to the organizer on claim.
     expect(state.highestBid).toBeGreaterThanOrEqual(state.publicPrice);
-    expect(state.auctionState).toEqual(AuctionState.CLOSED);
+    expect(state.auctionState).toEqual(AuctionState.REVEALED);
   });
 
   // ---------------------------------------------------------------------------
@@ -450,10 +468,10 @@ describe(`Silent Auction Contract (${network})`, () => {
     ).rejects.toThrow();
 
     const state = await queryLedger();
-    expect(state.auctionState).toEqual(AuctionState.CLOSED); // not yet settled
+    expect(state.auctionState).toEqual(AuctionState.REVEALED); // not yet settled
   });
 
-  it('lets the winner settle: pays the bid, receives the NFT, refunds the organizer (CLOSED -> PAID)', async () => {
+  it('lets the winner settle: pays the bid, receives the NFT, refunds the organizer (REVEALED -> PAID)', async () => {
     const nftColor = toHex((await queryLedger()).nftType);
     const winnerNightBefore = await unshielded(bidderTwoWallet, NIGHT);
     const winnerNftBefore = await unshielded(bidderTwoWallet, nftColor);
@@ -487,5 +505,63 @@ describe(`Silent Auction Contract (${network})`, () => {
     expect(await waitForUnshielded(organizerWallet, NIGHT, organizerNightExpected)).toEqual(
       organizerNightExpected,
     );
+  });
+
+  // ---------------------------------------------------------------------------
+  // A second auction whose only bid is below the reserve. Last in the file: it
+  // points contractAddress at a new contract.
+  // ---------------------------------------------------------------------------
+
+  it('returns the deposit and the NFT to the organizer when the reserve is not met', async () => {
+    const deployed: DeployedContract<Contract> = await deployContract(organizerProviders, {
+      compiledContract: CompiledSilentAuctionContract,
+      privateStateId: PRIVATE_STATE_IDS.ORGANIZER,
+      initialPrivateState: organizerState,
+      args: [RESERVE_PRICE, MAX_BIDS, userAddress(organizerWallet)],
+    });
+    contractAddress = deployed.deployTxData.public.contractAddress;
+    await usePrivateState(organizerProviders, 'ORGANIZER', organizerState);
+    await usePrivateState(bidderOneProviders, 'BIDDER_ONE', bidderOneState);
+
+    const asOrganizer = {
+      compiledContract: CompiledSilentAuctionContract,
+      contractAddress,
+      privateStateId: PRIVATE_STATE_IDS.ORGANIZER,
+    };
+    const asBidderOne = { ...asOrganizer, privateStateId: PRIVATE_STATE_IDS.BIDDER_ONE };
+
+    const nightBefore = await unshielded(organizerWallet, NIGHT);
+    await submitCallTx(organizerProviders, { ...asOrganizer, circuitId: 'receiveTokens' });
+    const nightAfterDeposit = nightBefore - DEPOSIT;
+    expect(await waitForUnshielded(organizerWallet, NIGHT, nightAfterDeposit)).toEqual(
+      nightAfterDeposit,
+    );
+
+    await submitCallTx(bidderOneProviders, {
+      ...asBidderOne,
+      circuitId: 'bid',
+      args: [RESERVE_PRICE - 1n],
+    });
+    // Only one of two bids is in, so the organizer closes the auction.
+    await submitCallTx(organizerProviders, { ...asOrganizer, circuitId: 'closeAuction' });
+    const res = await submitCallTx(organizerProviders, {
+      ...asOrganizer,
+      circuitId: 'revealWin',
+      args: [RESERVE_PRICE],
+    });
+    expect(res.public.status).toEqual(SucceedEntirely);
+
+    const state = await queryLedger();
+    expect(state.auctionState).toEqual(AuctionState.REVEALED);
+    expect(await waitForUnshielded(organizerWallet, toHex(state.nftType), 1n)).toEqual(1n);
+    expect(await waitForUnshielded(organizerWallet, NIGHT, nightBefore)).toEqual(nightBefore);
+
+    await expect(
+      submitCallTx(bidderOneProviders, {
+        ...asBidderOne,
+        circuitId: 'claimWin',
+        args: [userAddress(bidderOneWallet)],
+      }),
+    ).rejects.toThrow('The highest bid did not meet the reserve price');
   });
 });
