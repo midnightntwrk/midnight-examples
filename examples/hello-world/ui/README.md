@@ -16,7 +16,7 @@ file is the browser counterpart of a piece of the Node test harness in
 
 It is the reference output of `npm run new:ui` (Vite, React 19, Tailwind v4,
 shadcn), pinned to this repo's toolchain: `midnight-js-*` 6.0.0 (Ledger 9),
-`dapp-connector-api` 4.1.0, and Vite 6.4.5, which matches the hoisted root Vite
+`dapp-connector-api` 4.1.0, and Vite 6.4.6, which matches the hoisted root Vite
 (see the root `AGENTS.md`). Everything except `hello-world-api.ts`,
 `components/hello-world-panel.tsx`, `__tests__/message.test.ts` and this README
 is rendered from `packages/mnkit/templates/ui/`. Edit those files there, not here. CI fails
