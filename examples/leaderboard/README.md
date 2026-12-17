@@ -51,11 +51,18 @@ The in-memory tests need no network:
 npm run test:sim
 ```
 
-The network tests run against preview or preprod. The local devnet isn't on
-Ledger 9 yet (see
-[Local devnet: not on Ledger 9 yet](../../README.md#local-devnet-not-on-ledger-9-yet)).
-Start a local proof server, then from the repo root run `npm run wallets:new`
-and fund the printed addresses at the faucet:
+The network tests run the same flow with real wallets, proofs and an indexer.
+On the local devnet the wallets are funded at genesis:
+
+```bash
+npm run env:up && npm run wait:dust
+npm run test:local
+npm run env:down
+```
+
+To run them against preview or preprod, start a local proof server. Then from
+the repo root run `npm run wallets:new` and fund the printed addresses at the
+faucet:
 
 ```bash
 npm run proof:up

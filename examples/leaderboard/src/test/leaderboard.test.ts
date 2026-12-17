@@ -16,11 +16,10 @@
 // Network tests for the leaderboard: the same flow as leaderboard.sim.test.ts,
 // through the LeaderboardAPI, with real wallets, proofs and an indexer.
 //
-//   npm run test:preview    (or test:preprod, test:custom)
+//   npm run test:local      (or test:preview, test:preprod, test:custom)
 //
-// The local devnet in compose.yml does not run Ledger 9 yet, so `test:local`
-// fails at the first contract call. Remote runs read their wallet seeds from
-// the repo-root .env.<network>.
+// `test:local` runs on the devnet in compose.yml with its genesis-funded wallets.
+// Remote runs read their wallet seeds from the repo-root .env.<network>.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { randomBytes } from 'node:crypto';
