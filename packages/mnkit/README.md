@@ -129,8 +129,9 @@ the new versions wherever you list them, new dependencies and scripts are
 added, a dependency or script you left as the template had it follows the
 template, overrides and engines are merged key by key, and your own changes
 stay (with a note when the template changed the same entry). `npx mnkit upgrade --check` reports what would
-change and exits 1 if the project is behind, for CI. Every mnkit command exits
-2 on an error, so 1 always means "behind".
+change and exits 1 if the project is behind, for CI. Its errors exit 2, so for
+`upgrade --check` 1 always means "behind". `validate` exits with the code of the
+step that failed, so check it for nonzero rather than for 2.
 
 ## What you get
 

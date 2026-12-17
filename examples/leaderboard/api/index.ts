@@ -43,7 +43,7 @@ import * as utils from './utils/index.js';
 
 /**
  * Decodes a contract state read from the indexer into the leaderboard's public
- * ledger. Midnight.js 5 returns the serialized state tagged with the ledger era
+ * ledger. Midnight.js 6 returns the serialized state tagged with the ledger era
  * that wrote it. The contract is deployed on Ledger 9, so only a Ledger 9
  * decoder is given.
  */

@@ -37,6 +37,14 @@ describe('calculator (in memory)', () => {
     expect(sim.ledger().result).toBe(0n);
   });
 
+  it('rejects a witness whose remainder is not below the divisor', async () => {
+    // 2 * 5 + 7 is 17, so only the `rem < num2` half of the assert catches this.
+    const lying = new Contract({ ...witnesses, divMod: ({ privateState }) => [privateState, [2n, 7n]] });
+    const sim = await Sim.deploy({ contract: lying, ledger, privateState: createCalculatorPrivateState() });
+    await expectRejects(() => sim.call('divide', 17n, 5n), 'incorrect division');
+    expect(sim.ledger().result).toBe(0n);
+  });
+
   it('rejects results that overflow Uint<16>', async () => {
     const sim = await deploy();
     await expectRejects(() => sim.call('multiply', 1000n, 1000n));
