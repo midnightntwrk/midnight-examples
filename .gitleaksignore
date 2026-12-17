@@ -1,5 +1,5 @@
 # gitleaks false positives (generic-api-key), one fingerprint per line.
 # These are line-based: if a line moves, the Scan job prints the new fingerprint.
 # Sample devnet log output in the tutorial: a token color and a public match key.
-examples/shielded-chips/TUTORIAL.md:generic-api-key:1181
-examples/shielded-chips/TUTORIAL.md:generic-api-key:1195
+examples/shielded-chips/TUTORIAL.md:generic-api-key:1182
+examples/shielded-chips/TUTORIAL.md:generic-api-key:1196

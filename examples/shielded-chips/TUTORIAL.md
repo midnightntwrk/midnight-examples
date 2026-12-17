@@ -249,8 +249,9 @@ the constructor is the simplest way to satisfy that.
 Chips are whole units, so this example passes `0`.
 
 `tokenColor` has one MUST worth memorizing: **it has to be computed at call
-time, never precomputed in the constructor**, because `kernel.self()` resolves
-differently during construction. A color cached at deploy time is simply wrong.
+time, never precomputed in the constructor**, because a constructor can't call
+`kernel.self()`. Compiler 0.37.0 rejects it with `constructor cannot call
+kernel.self`.
 
 That raises a practical question: if there's no stored color field, how does
 roulette bind to it at deploy time? Off chain, from the same inputs:
