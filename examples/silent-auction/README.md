@@ -4,10 +4,15 @@ A "silent" auction for a single NFT. The organizer commits to a secret reserve
 (minimum) price that stays hidden from bidders until bidding closes — while the
 bids themselves and the current high bid are public. It combines a
 **commit-reveal** scheme (`persistentCommit`) with a ledger **state machine**
-(`RECEIVE → OPEN → CLOSED → PAID`), organizer/bidder access control derived from
+(`RECEIVE → OPEN → CLOSED → REVEALED → PAID`), organizer/bidder access control derived from
 a witness secret, and **unshielded token** flows: a NIGHT deposit that
 incentivizes the organizer to finish, minting the auctioned NFT, and paying out
 the winner and organizer at settlement.
+
+The contract enforces the reserve. The high bidder can claim only after the
+organizer reveals it, and only if their bid is at least that much. If the
+reserve isn't met, or nobody bids, the reveal returns the deposit and the NFT to
+the organizer, and the auction ends in `REVEALED`.
 
 ## Set up
 
@@ -23,6 +28,14 @@ Write your contract in `contract/silent-auction.compact`, then:
 
 ```bash
 npm run compile
+```
+
+## Run the in-memory tests
+
+These check the reserve price rules in seconds, without Docker:
+
+```bash
+npm run test:sim
 ```
 
 ## Start the local Midnight network

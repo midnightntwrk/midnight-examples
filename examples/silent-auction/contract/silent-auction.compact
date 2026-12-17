@@ -2,15 +2,20 @@
     Silent Auction where the organizer can set a minimum price (reserve)
     that remains unknown to bidders until the max number of bids
     has been reached. Bidders are aware of each others bids and current highest bid.
+    The winner can claim only after the organizer has revealed the reserve, and only
+    if the highest bid meets it. Otherwise the NFT and the deposit go back to the organizer.
 **/
 pragma language_version 0.29;
 import CompactStandardLibrary;
 
+// RECEIVE -> OPEN -> CLOSED -> REVEALED -> PAID
+// An auction that doesn't meet its reserve ends in REVEALED.
 export enum AuctionState {
     CLOSED,
     OPEN,
     RECEIVE,
-    PAID
+    PAID,
+    REVEALED
 }
 
 export sealed ledger auctionOrganizer: Bytes<32>;
@@ -102,37 +107,52 @@ export circuit closeAuction(): [] {
     auctionState = AuctionState.CLOSED;
 }
 
+// Opens the reserve price commitment, once, after bidding has closed. If the auction
+// didn't sell, this also returns the deposit and the NFT to the organizer.
 export circuit revealWin(minPrice: Uint<16>): [] {
     const _sk = localSk();
     const pubKey = getDappPubKey(_sk);
     assert(auctionOrganizer == disclose(pubKey), "You are not the auction organizer");
-    assert(auctionState == AuctionState.CLOSED, "The auction is still open");
+    assert(auctionState == AuctionState.CLOSED, "The auction is not awaiting a reveal");
     
     const _salt = localSalt();
     const hashedPrice = commitPrice(minPrice, _salt);
     assert(hashedPrice == hiddenPrice, "Attempt to change min price detected, shame on you.");
     
-    auctionState = AuctionState.CLOSED;
+    // Leaving CLOSED means the reveal, and its refund, can't run a second time
+    auctionState = AuctionState.REVEALED;
 
-    // all votes are in, public price can be revealed
+    // bidding is over, so the reserve price can be made public
     publicPrice = disclose(minPrice);
 
-    // send deposit back to organizer
-    if(highestBid < publicPrice){
+    // No sale: nobody will be able to call claimWin, so return everything here.
+    // The isEmpty check covers a reserve of 0, which a highestBid of 0 would "meet".
+    if(bidders.isEmpty() || highestBid < publicPrice){
+        // send deposit back to organizer
         sendUnshielded(
             nativeToken(), 
             depositAmount as Uint<128>, 
             right<ContractAddress, UserAddress>(organizerAddress)
         );
+        // send the unsold NFT to the organizer
+        sendUnshielded(
+            nftType,
+            1,
+            right<ContractAddress, UserAddress>(organizerAddress)
+        );
     }
 }
 
+// The high bidder pays their bid and receives the NFT. The contract can't know whether
+// the bid meets the reserve until the organizer reveals it, so claiming has to wait for
+// revealWin. The organizer gets the deposit back only by revealing.
 export circuit claimWin(winnerAddress: UserAddress): [] {
     const _sk = localSk();
     const pubKey = getDappPubKey(_sk);
     assert(bidders.member(disclose(pubKey)), "You are not in the bidders list");
     assert(bidders.lookup(disclose(pubKey)) == highestBid, "You are not the high bidder");
-    assert(auctionState == AuctionState.CLOSED, "The auction is not yet closed");
+    assert(auctionState == AuctionState.REVEALED, "The reserve price has not been revealed");
+    assert(highestBid >= publicPrice, "The highest bid did not meet the reserve price");
 
     // take in the price from the winner
     receiveUnshielded(nativeToken(), highestBid as Uint<128>);

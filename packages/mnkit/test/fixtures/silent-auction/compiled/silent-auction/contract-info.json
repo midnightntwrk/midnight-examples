@@ -204,7 +204,8 @@
           "CLOSED",
           "OPEN",
           "RECEIVE",
-          "PAID"
+          "PAID",
+          "REVEALED"
         ]
       }
     },

@@ -50,7 +50,7 @@ Entries name a symbol rather than a line number, so search the file for it.
 | Mint an unshielded token, then send or receive it | token-transfers | `mintAndReceive`, `sendToUser`, `receiveTokens` |
 | Receive and send NIGHT | token-transfers, private-party | `receiveNightTokens`, `sendNightTokensToUser`; `checkIn`, `claimFees` |
 | Check the contract's own balance | private-party | `claimFees` (`unshieldedBalanceGte`) |
-| An unshielded NFT plus a NIGHT deposit and settlement | silent-auction | `receiveTokens`, `claimWin` |
+| An unshielded NFT plus a NIGHT deposit and settlement | silent-auction | `receiveTokens`, `revealWin` (refund if unsold), `claimWin` |
 | Shielded mint, send and receive | token-transfers | `mintShieldedToSelf`, `mintAndSendShielded`, `sendShieldedToUser` |
 | A full shielded token (MIP-0011: mint, both burn paths, treasury) | shielded-chips | `chips.compact` → `mint`, `burn`, `mintToTreasury`, `burnFromTreasury` |
 | Contract custody of coins, commitment escrow, `mergeCoin` order | shielded-chips | `roulette.compact` → `betColor`, `claimWinnings`, `escrowCommit` |
