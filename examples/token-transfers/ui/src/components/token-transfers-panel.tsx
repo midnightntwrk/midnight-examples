@@ -252,7 +252,8 @@ export function TokenTransfersPanel() {
                 <code>sendShieldedToUser</code> has no form. It spends a coin the contract
                 already holds, identified by its index in the Zswap commitment tree, and this
                 UI (like the Node test) doesn't track the contract's coins.{" "}
-                <code>mintAndSendShielded</code> exercises <code>sendShielded</code> instead.
+                <code>mintAndSendShielded</code> covers the same send for a freshly minted coin,
+                through <code>sendImmediateShielded</code>.
               </p>
             </CardContent>
           </Card>
