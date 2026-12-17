@@ -93,7 +93,7 @@ midnight-docs PR (see [`docs/compatibility-matrix.md`](docs/compatibility-matrix
 | Node.js | `22` (see `.nvmrc`) |
 | npm | `11.21.0` (CI; `11.17.0` or newer locally) |
 | Vitest | `5.1.2` |
-| Vite | `6.4.5` |
+| Vite | `6.4.6` |
 | Compact CLI (`compact`) | `0.5.3` |
 | `@midnightntwrk/dapp-connector-api` | `4.1.0` |
 | proof server image | `9.0.2` |
