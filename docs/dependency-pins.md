@@ -6,7 +6,7 @@ rest of the toolchain, they move only in a coordinated repo-wide version pass.
 ## The hoisted `vite` is 6.x, set by `examples/zk-loan/ui`
 
 That UI uses upstream's Vite 6 toolchain, and npm hoists it to the root, so
-every example's `vitest.config.ts` gets Vite 6.4.3 for its bare
+every example's `vitest.config.ts` gets Vite 6.4.6 for its bare
 `import { loadEnv } from 'vite'`. vitest itself still runs on its own nested
 Vite 8.
 

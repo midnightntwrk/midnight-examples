@@ -83,7 +83,7 @@ VITE_NETWORK_ID=preview npm run dev
 
 This UI keeps upstream's Vite 6 toolchain, which has a repo-wide side effect.
 npm hoists Vite 6 to the repo root, so every example's `vitest.config.ts`
-imports Vite **6.4.3** for `loadEnv`, where it used to get 8.2.2. vitest still
+imports Vite **6.4.6** for `loadEnv`, where it used to get 8.2.2. vitest still
 runs on its own nested Vite 8, and the configs load fine, but it is a quiet
 change for every example.
 
