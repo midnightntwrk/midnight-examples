@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "midnight/tipjar/jar"
+
+import {
+  "moonbitlang/core/async/js_async",
+}
+
+// Values
+pub async fn deploy_jar(Providers, Jar, String, Bytes, Bytes) -> String
+
+pub fn deploy_jar_js(Providers, Jar, String, Bytes, Bytes) -> @js_async.Promise[String]
+
+pub async fn pot_keys(Providers, Jar, String) -> FixedArray[Bytes]
+
+pub fn pot_keys_js(Providers, Jar, String) -> @js_async.Promise[FixedArray[Bytes]]
+
+pub async fn tip(Providers, Jar, String, String, Coin) -> Unit
+
+pub fn tip_js(Providers, Jar, String, String, Coin) -> @js_async.Promise[Unit]
+
+pub async fn withdraw(Providers, Jar, String, String, Bytes) -> Unit
+
+pub async fn withdraw_all(Providers, Jar, String, String) -> FixedArray[Bytes]
+
+pub fn withdraw_all_js(Providers, Jar, String, String) -> @js_async.Promise[FixedArray[Bytes]]
+
+pub fn withdraw_js(Providers, Jar, String, String, Bytes) -> @js_async.Promise[Unit]
+
+// Errors
+
+// Types and methods
+#external
+pub type Coin
+
+#external
+pub type Jar
+
+#external
+pub type Providers
+
+// Type aliases
+
+// Traits

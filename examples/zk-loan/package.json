@@ -7,6 +7,8 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "build:mbt": "moon -C contract/mbt build --target js --release",
+    "test:mbt": "moon -C contract/mbt test --target js",
     "compile": "compact compile contract/zk-loan.compact contract/managed/zk-loan",
     "compile:fast": "compact compile --skip-zk contract/zk-loan.compact contract/managed/zk-loan",
     "typecheck": "tsc --noEmit -p .",

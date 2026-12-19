@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "midnight/zkloan/witnesses"
+
+import {
+  "moonbitlang/core/bigint",
+}
+
+// Values
+pub fn check_user_secret(Bytes?) -> Bytes
+
+pub fn credit_profile(@bigint.BigInt, @bigint.BigInt, @bigint.BigInt) -> CreditProfile
+
+pub fn schnorr_quotient(@bigint.BigInt) -> @bigint.BigInt
+
+pub fn schnorr_reduction(@bigint.BigInt) -> Reduction
+
+pub fn schnorr_remainder(@bigint.BigInt) -> @bigint.BigInt
+
+pub let two_248 : @bigint.BigInt
+
+// Errors
+
+// Types and methods
+pub struct CreditProfile {
+  creditScore : @bigint.BigInt
+  monthlyIncome : @bigint.BigInt
+  monthsAsCustomer : @bigint.BigInt
+}
+
+pub struct Reduction {
+  q : @bigint.BigInt
+  r : @bigint.BigInt
+}
+
+// Type aliases
+
+// Traits

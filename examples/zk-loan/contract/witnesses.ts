@@ -22,6 +22,10 @@
 // contract verifies the attestation signature over the profile, checks the
 // Schnorr reduction arithmetic, and only ever uses the secret through hashes.
 import { type Witnesses } from './managed/zk-loan/contract/index.js';
+// SPIKE: the witness logic lives in MoonBit (contract/mbt/witnesses), compiled
+// to an ES module with `npm run build:mbt`. This file keeps the TypeScript
+// types and adapts the MoonBit functions to the generated Witnesses type.
+import * as mbt from './mbt/_build/js/release/build/witnesses/witnesses.js';
 
 // Mirrors the generated `Schnorr_SchnorrSignature`: a JubjubPoint is carried
 // across the TS boundary as its affine coordinates `{ x, y }`.
@@ -62,13 +66,13 @@ export const createZkLoanPrivateState = (userSecretKey: Uint8Array): ZkLoanPriva
   userSecretKey,
 });
 
-// 2^248 — schnorr.compact truncates the BLS12-381 challenge hash to 248 bits so
-// it is a valid Jubjub scalar.
-const TWO_248 = 452312848583266388373324160190187140051835877600158453279131187530910662656n;
-
 // The `Witnesses<ZkLoanPrivateState>` annotation is load-bearing: leaving it to
 // inference collapses the private-state type parameter to `never` and breaks
 // the deploy/call overloads.
+//
+// MoonBit returns tuples as { _0, _1 } objects, so the [nextPrivateState,
+// value] tuples are built here. Its .d.ts types BigInt and structs as `any`,
+// so this file is also where the real types are pinned.
 export const witnesses: Witnesses<ZkLoanPrivateState> = {
   // Hands the circuit the private profile, the provider's signature over it,
   // and which provider signed. The circuit re-derives the message and verifies
@@ -76,32 +80,28 @@ export const witnesses: Witnesses<ZkLoanPrivateState> = {
   getAttestedScoringWitness: ({ privateState }) => [
     privateState,
     [
-      {
-        creditScore: privateState.creditScore,
-        monthlyIncome: privateState.monthlyIncome,
-        monthsAsCustomer: privateState.monthsAsCustomer,
-      },
+      mbt.creditProfile(
+        privateState.creditScore,
+        privateState.monthlyIncome,
+        privateState.monthsAsCustomer,
+      ) as { creditScore: bigint; monthlyIncome: bigint; monthsAsCustomer: bigint },
       privateState.attestationSignature,
       privateState.attestationProviderId,
     ],
   ],
 
-  // Witness-assisted division: cheap here, and the circuit checks
-  // `q * 2^248 + r == challengeHash` with q bounded, so a dishonest answer is
-  // rejected rather than trusted.
-  getSchnorrReduction: ({ privateState }, challengeHash) => {
-    const q = challengeHash / TWO_248;
-    const r = challengeHash % TWO_248;
-    return [privateState, [q, r]];
-  },
+  // Witness-assisted division: the circuit checks q * 2^248 + r == challengeHash
+  // with q bounded, so a dishonest answer is rejected rather than trusted.
+  getSchnorrReduction: ({ privateState }, challengeHash) => [
+    privateState,
+    [mbt.schnorrQuotient(challengeHash) as bigint, mbt.schnorrRemainder(challengeHash) as bigint],
+  ],
 
-  // The single source of caller identity. Validate the length so a malformed
-  // private state fails loudly at proof time rather than as an opaque
-  // circuit error.
-  getUserSecret: ({ privateState }) => {
-    if (!privateState.userSecretKey || privateState.userSecretKey.length !== 32) {
-      throw new Error('getUserSecret: userSecretKey is missing or wrong length');
-    }
-    return [privateState, privateState.userSecretKey];
-  },
+  // The single source of caller identity. MoonBit aborts (a thrown JS error) on
+  // a missing or wrong-length key, so a malformed private state fails loudly at
+  // proof time rather than as an opaque circuit error.
+  getUserSecret: ({ privateState }) => [
+    privateState,
+    mbt.checkUserSecret(privateState.userSecretKey ?? undefined),
+  ],
 };

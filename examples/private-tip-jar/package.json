@@ -7,6 +7,7 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "build:mbt": "moon -C contract/mbt build --target js --release",
     "compile": "compact compile contract/private-tip-jar.compact contract/managed/private-tip-jar && compact compile contract/tip-token.compact contract/managed/tip-token",
     "compile:fast": "compact compile --skip-zk contract/private-tip-jar.compact contract/managed/private-tip-jar && compact compile --skip-zk contract/tip-token.compact contract/managed/tip-token",
     "typecheck": "tsc --noEmit -p .",
