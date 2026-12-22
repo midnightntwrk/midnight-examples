@@ -12,9 +12,11 @@ Test wallets for Midnight projects. Part of
   blocks since the last run are synced. Each save records the indexer's host and
   its tip (height and block hash), and a restore first checks that block still
   has that hash on that indexer. A network reset can keep the genesis hash, and
-  indexers number events differently (Blockfrost's preprod ids run 22 behind
-  the official indexer's), so a state from another chain or indexer is not
-  restored: the wallet syncs from genesis and the next save replaces the file.
+  indexers can number events differently, so a state from another chain or
+  indexer is not restored: the wallet syncs from genesis and the next save
+  replaces the file. (Preprod's Demeter and Blockfrost indexers number events
+  the same, so a state from Blockfrost restores on Demeter.) If the indexer
+  can't be asked, the build fails and the file is kept.
   A new wallet (and `assembleWallet`) turns on the wallet SDK's
   `skipLedgerV8DustHistory`, so on a chain that crossed the Ledger 9 fork in
   place (preprod, preview) its first sync skips the Ledger 8 DUST history:

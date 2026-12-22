@@ -79,7 +79,8 @@ anything.
 To run it against **preprod** or **preview** instead, start a local proof server
 (`npm run proof:up`), put a funded wallet's seed in `.env.<network>` as
 `MIDNIGHT_PREPROD_SEED=<hex>` (or `MIDNIGHT_PREVIEW_SEED`; preprod also needs
-`BLOCKFROST_PROJECT_ID`), and run `npm run test:preprod`. The tests and `deploy`
+`DEMETER_MIDNIGHT_GRAPHQL_API_KEY` and `DEMETER_MIDNIGHT_RPC_API_KEY`, from
+[Demeter](https://demeter.run/)), and run `npm run test:preprod`. The tests and `deploy`
 read the same files: `.env`, `.env.local`, `.env.<network>` and
 `.env.<network>.local`, with variables already set in the shell winning. All
 `.env*` files are gitignored. A new wallet's first sync skips the Ledger 8 DUST

@@ -242,8 +242,10 @@ queries the indexer's GraphQL API with a plain `fetch()` and decodes the state w
 compiled contract's `ledger()` and the API's `deriveState`:
 
 ```typescript title="ui/src/hooks/useLeaderboard.ts"
-const BLOCKFROST_PROJECT_ID = import.meta.env.VITE_BLOCKFROST_PROJECT_ID ?? '';
-const INDEXER_URL = `${import.meta.env.VITE_INDEXER_URL ?? 'https://midnight-preprod.blockfrost.io/api/v0'}?project_id=${encodeURIComponent(BLOCKFROST_PROJECT_ID)}`;
+const DEMETER_API_KEY = import.meta.env.VITE_DEMETER_API_KEY ?? '';
+const INDEXER_URL =
+  import.meta.env.VITE_INDEXER_URL ??
+  `https://${DEMETER_API_KEY}.midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql`;
 
 const CONTRACT_STATE_QUERY = `
   query ContractState($address: HexEncoded!) {
@@ -276,9 +278,9 @@ const CONTRACT_STATE_QUERY = `
       setEntryCount(state.entryCount);
 ```
 
-The hook polls every 15 seconds. On Preprod the indexer is Blockfrost's, and every request needs a
-Blockfrost project ID. Vite builds `VITE_BLOCKFROST_PROJECT_ID` into the JavaScript bundle, where
-anyone can read it, so use a project ID you are prepared to treat as public.
+The hook polls every 15 seconds. On Preprod the indexer is Demeter's, and every request needs an
+API key for Demeter's Midnight GraphQL service. Vite builds `VITE_DEMETER_API_KEY` into the
+JavaScript bundle, where anyone can read it, so use a key you are prepared to treat as public.
 
 ## Submit a score
 
@@ -331,12 +333,12 @@ entries made with this browser's key.
 
 Start a local proof server for Lace to prove with (set Lace's proof server to
 `http://localhost:6300`), then start the
-dev server with your Blockfrost Preprod project ID:
+dev server with your Demeter API key for the Midnight Preprod indexer:
 
 ```bash
 npm run proof:up
 cd ui
-VITE_BLOCKFROST_PROJECT_ID=<your project id> npm run dev
+VITE_DEMETER_API_KEY=<your GraphQL API key> npm run dev
 ```
 
 Open http://localhost:3000 in the browser where Lace is installed, connect the wallet, and click

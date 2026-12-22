@@ -82,27 +82,33 @@ export const MAX_INDEXER_LAG = 100;
 
 const TIMEOUT_MS = 10_000;
 
-/** Hides a Blockfrost project ID in `text`, so it can be printed. */
-export const redact = (text) => text.replace(/([?&]project_id=)[^&\s]*/g, '$1<redacted>');
+/** Hides a Demeter API key (the first label of a dmtr.host name) in `text`, so it can be printed. */
+export const redact = (text) => text.replace(/[^\s/.]+(?=\.[^\s/.]+\.[^\s/.]+\.dmtr\.host\b)/g, '<redacted>');
 
-const withProjectId = (url, id) => (id ? `${url}${url.includes('?') ? '&' : '?'}project_id=${encodeURIComponent(id)}` : url);
+const withKey = (url, key) => (key ? url.replace('://', `://${key}.`) : url);
+
+/** Demeter has one API key per service. */
+export const DEMETER_KEYS = { indexer: 'DEMETER_MIDNIGHT_GRAPHQL_API_KEY', node: 'DEMETER_MIDNIGHT_RPC_API_KEY' };
 
 /**
- * The Blockfrost project ID and where it came from: the environment's
- * BLOCKFROST_PROJECT_ID, else the project's preprod env files (lib/env.mjs:
- * the ones scripts/deploy.ts reads), or null.
+ * The Demeter API key in the variable `name` and where it came from: the
+ * environment, else the project's preprod env files (lib/env.mjs: the ones
+ * scripts/deploy.ts reads), or null.
  */
-export function blockfrostProjectId(dir, env = process.env) {
+export function demeterKey(name, dir, env = process.env) {
   const { env: merged, from } = loadNetworkEnv(dir, 'preprod', env);
-  const id = merged.BLOCKFROST_PROJECT_ID?.trim();
-  if (!id) return null;
-  return { id, from: from.BLOCKFROST_PROJECT_ID ?? 'the environment' };
+  const key = merged[name]?.trim();
+  if (!key) return null;
+  return { key, from: from[name] ?? 'the environment' };
 }
 
-/** Why a request failed, in words: a 403 from Blockfrost is a key problem, not an outage. */
-function why(err, network) {
-  if (err.status === 403 && network === 'preprod') {
-    return 'Blockfrost rejected the project ID (403): it is wrong, or for another network';
+/** Why a request failed, in words: a 401 from Demeter is a key problem and a 429 a used-up budget, not an outage. */
+function why(err, network, keyName) {
+  if (err.status === 401 && network === 'preprod') {
+    return `Demeter rejected ${keyName} (401): it is wrong, or for another service or network`;
+  }
+  if (err.status === 429 && network === 'preprod') {
+    return `Demeter is rate limiting ${keyName} (429): wait a minute, or use a key with a higher limit`;
   }
   if (err.status) return `HTTP ${err.status}`;
   if (err.name === 'TimeoutError') return `no answer in ${TIMEOUT_MS / 1000}s`;
@@ -126,7 +132,7 @@ async function rpc(fetch, url, method) {
 
 /**
  * Checks `network` (a key of toolchain.json `networks`) from this machine;
- * returns rows like runChecks(). Preprod first needs a Blockfrost project ID;
+ * returns rows like runChecks(). Preprod first needs two Demeter API keys;
  * every network needs a proof server whose version matches the pinned image's
  * major. Settings come from `env` over the project's env files for `network`,
  * as scripts/deploy.ts reads them. `fetch` is for tests.
@@ -138,20 +144,22 @@ export async function runNetworkChecks(
   const endpoints = tc.networks[network];
   const settings = loadNetworkEnv(dir, network, env).env;
   const checks = [];
-  let projectId = null;
+  const keys = {};
   if (network === 'preprod') {
-    const found = blockfrostProjectId(dir, env);
-    projectId = found?.id ?? null;
-    checks.push({
-      name: 'Blockfrost project ID',
-      ok: Boolean(found),
-      detail: found
-        ? `set, from ${found.from === 'the environment' ? found.from : path.relative(dir, found.from) || found.from}`
-        : 'BLOCKFROST_PROJECT_ID is not set: preprod goes through Blockfrost, which needs a project ID. Add it to .env.preprod or export it.',
-    });
+    for (const [service, name] of Object.entries(DEMETER_KEYS)) {
+      const found = demeterKey(name, dir, env);
+      keys[service] = found?.key;
+      checks.push({
+        name: `Demeter ${service} key`,
+        ok: Boolean(found),
+        detail: found
+          ? `set, from ${found.from === 'the environment' ? found.from : path.relative(dir, found.from) || found.from}`
+          : `${name} is not set: preprod goes through Demeter, which needs an API key for its ${service}. Add it to .env.preprod or export it.`,
+      });
+    }
   }
-  if (network !== 'preprod' || projectId) {
-    const node = withProjectId(endpoints.node, projectId);
+  if (network !== 'preprod' || (keys.indexer && keys.node)) {
+    const node = withKey(endpoints.node, keys.node);
     let nodeHeight = null;
     try {
       const [version, runtime, header] = await Promise.all(
@@ -165,16 +173,16 @@ export async function runNetworkChecks(
       });
     } catch (err) {
       const hint = network === 'local' ? ': start the local network with `npm run env:up`' : '';
-      checks.push({ name: 'node RPC', ok: false, detail: `${endpoints.node}: ${why(err, network)}${hint}` });
+      checks.push({ name: 'node RPC', ok: false, detail: `${endpoints.node}: ${why(err, network, DEMETER_KEYS.node)}${hint}` });
     }
     let indexerHeight = null;
     try {
-      const r = await postJson(fetch, withProjectId(endpoints.indexer, projectId), { query: '{ block { height } }' });
+      const r = await postJson(fetch, withKey(endpoints.indexer, keys.indexer), { query: '{ block { height } }' });
       indexerHeight = r.data?.block?.height;
       if (typeof indexerHeight !== 'number') throw new Error(r.errors?.[0]?.message ?? 'no block height in the answer');
       checks.push({ name: 'indexer', ok: true, detail: `block ${indexerHeight}` });
     } catch (err) {
-      checks.push({ name: 'indexer', ok: false, detail: `${endpoints.indexer}: ${why(err, network)}` });
+      checks.push({ name: 'indexer', ok: false, detail: `${endpoints.indexer}: ${why(err, network, DEMETER_KEYS.indexer)}` });
     }
     if (nodeHeight !== null && indexerHeight !== null) {
       const lag = Math.max(0, nodeHeight - indexerHeight);
