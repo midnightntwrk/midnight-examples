@@ -36,6 +36,7 @@ import {
 } from '@midnightntwrk/midnight-js-types';
 import { ttlOneHour } from '@midnightntwrk/midnight-js-utils';
 import {
+  createKeystore,
   DefaultForkSchedule,
   ProtocolVersion,
   WalletTransaction,
@@ -76,7 +77,7 @@ export function unboundFromHandle(handle: LedgerTransaction<'Unbound'>): Unbound
 export type WalletSecret = { kind: 'seed'; value: string } | { kind: 'mnemonic'; value: string };
 
 // testkit logs through its own module-level logger. At info it prints the
-// wallet's indexer and relay URLs, which carry the Blockfrost project_id, and
+// wallet's indexer and relay URLs, which carry the API keys on preprod, and
 // two lines per sync update. Keep only its warnings and errors.
 testkitLogger.level = 'warn';
 
@@ -178,9 +179,7 @@ export class MidnightWalletProvider implements Ledger9WalletProvider {
 
     skipLedgerV8DustHistory(builder);
 
-    const built = await builder.buildWithoutStarting();
-    const { seeds, keystore } = built;
-    const wallet = await restoreSavedState(logger, env, builder, dustOptions, built.wallet, seeds.masterSeed);
+    const { wallet, seeds, keystore } = await restoreOrBuild(logger, env, builder, dustOptions);
 
     logger.info(
       `Wallet built from ${secret.kind}; address ${String(keystore.getBech32Address())}`,
@@ -267,10 +266,11 @@ export async function syncWallet(
 // hash), and a restore checks the stamp first. A network reset can keep the
 // genesis hash (Preview's on 6 November 2026 did), so without the check a state
 // from the old chain would be restored onto the new one. And indexers number
-// events differently (Blockfrost's preprod ids run 22 behind the official
-// indexer's), so a state from another indexer would resume from the wrong
+// events differently (Midnight's retired preprod indexer ran 22 ids ahead of
+// Blockfrost's), so a state from another indexer would resume from the wrong
 // cursors. If the check fails, the wallet syncs from genesis and the next save
-// replaces the file. A version 1 file (from before stamping) is restored as
+// replaces the file. If the indexer can't be asked, the build fails and the file
+// is kept. A version 1 file (from before stamping) is restored as
 // before and gets its stamp on the next save.
 
 const STATE_DIR = fileURLToPath(new URL('../../../.wallet-state/', import.meta.url));
@@ -281,43 +281,84 @@ type SubWalletStates = { shielded: string; unshielded: string; dust: string };
 type ChainStamp = { indexer: string; height: number; blockHash: string };
 type SavedWalletState = ({ version: 1 } | { version: 2; chain: ChainStamp }) & SubWalletStates;
 
-/** POST a GraphQL query to the indexer; undefined if it can't be reached. */
-async function indexerQuery<T>(indexerHttpUrl: string, query: string): Promise<T | undefined> {
-  try {
+/**
+ * POST a GraphQL query to the indexer. Waits and retries while the indexer is
+ * rate limiting or briefly unavailable; throws when it gives no answer.
+ */
+async function indexerQuery<T>(indexerHttpUrl: string, query: string): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
     const res = await fetch(indexerHttpUrl, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ query }),
       signal: AbortSignal.timeout(30_000),
     });
-    return res.ok ? ((await res.json()) as { data?: T }).data : undefined;
-  } catch {
-    return undefined;
+    if ((res.status === 429 || res.status === 503) && attempt < 4) {
+      const seconds = Math.min(Number(res.headers.get('retry-after') ?? 15) || 1, 60);
+      await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+      continue;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { data } = (await res.json()) as { data?: T | null };
+    if (!data) throw new Error('no data in the answer');
+    return data;
   }
+}
+
+/**
+ * Indexers that number events and transactions identically, so a state synced
+ * on the second can resume on the first. Checked on preprod in December 2026,
+ * when it moved from Blockfrost to Demeter.
+ */
+const SAME_EVENT_IDS: Record<string, string> = {
+  'midnight-preprod.midnight-graphql-m1.dmtr.host': 'midnight-preprod.blockfrost.io',
+};
+
+/** The indexer's host without the API key, which Demeter takes as the first label of the host. */
+function indexerHost(indexerHttpUrl: string): string {
+  return new URL(indexerHttpUrl).host.replace(/^[^.]+\.(?=[^.]+\.[^.]+\.dmtr\.host$)/, '');
 }
 
 /** A stamp for the indexer's current tip, or undefined if it can't be read. */
 async function readChainStamp(indexerHttpUrl: string): Promise<ChainStamp | undefined> {
-  const data = await indexerQuery<{ block?: { height?: number; hash?: string } | null }>(
-    indexerHttpUrl,
-    '{ block { height hash } }',
-  );
-  const height = data?.block?.height;
-  const blockHash = data?.block?.hash;
+  let data: { block?: { height?: number; hash?: string } | null };
+  try {
+    data = await indexerQuery(indexerHttpUrl, '{ block { height hash } }');
+  } catch {
+    return undefined;
+  }
+  const height = data.block?.height;
+  const blockHash = data.block?.hash;
   if (typeof height !== 'number' || height <= 0 || typeof blockHash !== 'string') return undefined;
-  return { indexer: new URL(indexerHttpUrl).host, height, blockHash };
+  return { indexer: indexerHost(indexerHttpUrl), height, blockHash };
 }
 
-/** Null when `stamp` is from this indexer and its block is still on the chain, else why not. */
+/**
+ * Null when `stamp` is from this indexer (or one that numbers events the same)
+ * and its block is still on the chain, else why not. Throws when the indexer
+ * gives no answer: that says nothing about the state, so it must not cost the
+ * wallet its saved state and a sync from genesis.
+ */
 async function checkChainStamp(indexerHttpUrl: string, stamp: ChainStamp): Promise<string | null> {
-  const host = new URL(indexerHttpUrl).host;
-  if (stamp.indexer !== host) return `it was synced against ${stamp.indexer}, not ${host}`;
-  const data = await indexerQuery<{ block?: { hash?: string } | null }>(
-    indexerHttpUrl,
-    `{ block(offset: { height: ${Math.trunc(stamp.height)} }) { hash } }`,
-  );
-  const hash = data?.block?.hash;
-  if (typeof hash !== 'string') return `the indexer has no block ${stamp.height} or can't be reached (was the network reset?)`;
+  const host = indexerHost(indexerHttpUrl);
+  if (stamp.indexer !== host && stamp.indexer !== SAME_EVENT_IDS[host]) {
+    return `it was synced against ${stamp.indexer}, not ${host}`;
+  }
+  let hash: string | undefined;
+  try {
+    const data = await indexerQuery<{ block?: { hash?: string } | null }>(
+      indexerHttpUrl,
+      `{ block(offset: { height: ${Math.trunc(stamp.height)} }) { hash } }`,
+    );
+    hash = data.block?.hash;
+  } catch (error) {
+    // Not passed on as a cause: a network error names the host, key included.
+    const reason = error instanceof Error ? error.message : 'unknown error';
+    throw new Error(
+      `Could not check the saved wallet state against ${host} (${reason}). The state is kept; try again later.`,
+    );
+  }
+  if (typeof hash !== 'string') return `the indexer has no block ${stamp.height} (was the network reset?)`;
   if (hash !== stamp.blockHash) return `block ${stamp.height} is ${hash}, not ${stamp.blockHash} (was the network reset?)`;
   return null;
 }
@@ -374,37 +415,70 @@ async function restoreFacade(
   });
 }
 
-/** The saved wallet for this seed and network if there is one, else `fresh`. */
+type BuiltWallet = Awaited<ReturnType<FluentWalletBuilder['buildWithoutStarting']>>;
+
+/**
+ * The saved wallet for this seed and network if there is one, else a new one.
+ * The new one is built only when needed: with `skipLedgerV8DustHistory` the
+ * build searches the indexer's DUST events for the fork, which on a metered
+ * indexer can use up a whole minute's budget and starve the sync after it.
+ */
+async function restoreOrBuild(
+  logger: Logger,
+  env: EnvironmentConfiguration,
+  builder: FluentWalletBuilder,
+  dustOptions: DustWalletOptions,
+): Promise<BuiltWallet> {
+  // testkit keeps the builder's seeds private too.
+  const { seeds } = builder as unknown as { seeds: BuiltWallet['seeds'] };
+  const file = stateFileFor(env.networkId, seeds.masterSeed);
+  const saved = file && existsSync(file) ? await restoreSavedState(logger, env, builder, dustOptions, file) : undefined;
+  const built = saved
+    ? {
+        wallet: saved,
+        seeds,
+        keystore: createKeystore({ kind: 'schnorr', secret: seeds.unshielded }, env.walletNetworkId),
+      }
+    : await builder.buildWithoutStarting();
+  if (file) stateFiles.set(built.wallet, { file, indexer: env.indexer });
+  return built;
+}
+
+/**
+ * The wallet saved in `file`, or undefined when the file is unreadable or from
+ * another chain. Throws when the indexer can't be asked which chain it is on.
+ */
 async function restoreSavedState(
   logger: Logger,
   env: EnvironmentConfiguration,
   builder: FluentWalletBuilder,
   dustOptions: DustWalletOptions,
-  fresh: WalletFacade,
-  masterSeed: string,
-): Promise<WalletFacade> {
-  const file = stateFileFor(env.networkId, masterSeed);
-  let wallet = fresh;
-  if (file && existsSync(file)) {
-    try {
-      const saved = JSON.parse(readFileSync(file, 'utf8')) as SavedWalletState;
-      const mismatch = saved.version === 2 ? await checkChainStamp(env.indexer, saved.chain) : null;
-      if (mismatch) {
-        logger.warn(`Not restoring ${file}: ${mismatch}. Syncing from genesis.`);
-      } else {
-        wallet = await restoreFacade(builder, dustOptions, saved);
-        logger.info(
-          saved.version === 2
-            ? `Restored wallet state from ${file} (chain check passed at block ${saved.chain.height}).`
-            : `Restored wallet state from ${file} (no chain stamp yet; it gets one on the next save).`,
-        );
-      }
-    } catch (error) {
-      logger.warn(`Could not restore ${file} (${String(error)}); syncing from genesis.`);
-    }
+  file: string,
+): Promise<WalletFacade | undefined> {
+  let saved: SavedWalletState;
+  try {
+    saved = JSON.parse(readFileSync(file, 'utf8')) as SavedWalletState;
+  } catch (error) {
+    logger.warn(`Could not read ${file} (${String(error)}); syncing from genesis.`);
+    return undefined;
   }
-  if (file) stateFiles.set(wallet, { file, indexer: env.indexer });
-  return wallet;
+  const mismatch = saved.version === 2 ? await checkChainStamp(env.indexer, saved.chain) : null;
+  if (mismatch) {
+    logger.warn(`Not restoring ${file}: ${mismatch}. Syncing from genesis.`);
+    return undefined;
+  }
+  try {
+    const wallet = await restoreFacade(builder, dustOptions, saved);
+    logger.info(
+      saved.version === 2
+        ? `Restored wallet state from ${file} (chain check passed at block ${saved.chain.height}).`
+        : `Restored wallet state from ${file} (no chain stamp yet; it gets one on the next save).`,
+    );
+    return wallet;
+  } catch (error) {
+    logger.warn(`Could not restore ${file} (${String(error)}); syncing from genesis.`);
+    return undefined;
+  }
 }
 
 /** Save the wallet's state for the next build of the same wallet (no-op on the local devnet). */

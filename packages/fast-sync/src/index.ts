@@ -8,7 +8,7 @@ export {
   PREVIEW_CONFIG,
   preprodConfig,
   redactUrl,
-  withBlockfrostKey,
+  withDemeterKey,
   type NetworkConfig,
 } from './config.js';
 export {

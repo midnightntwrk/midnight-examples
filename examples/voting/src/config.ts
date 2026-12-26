@@ -48,34 +48,66 @@ export const PREVIEW_CONFIG: NetworkConfig = {
   faucet: 'https://midnight-tmnight-preview.nethermind.dev/',
 };
 
-// Preprod goes through Blockfrost. Blockfrost rejects every request without a
-// project token, and the SDK's indexer, wallet and node clients only take URLs,
-// so the token rides along as a `project_id` query parameter. It is read from
-// BLOCKFROST_PROJECT_ID (set it in the gitignored repo-root .env.preprod) and
-// must never be written into a source file.
-function withBlockfrostKey(url: string, projectId: string): string {
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}project_id=${encodeURIComponent(projectId)}`;
+// Preprod goes through Demeter, which rejects every request without an API key
+// and has a separate key for its indexer and its node RPC. The SDK's indexer,
+// wallet and node clients only take URLs, so each key goes in as the first label
+// of the host. They are read from the variables below (set them in the
+// gitignored repo-root .env.preprod) and must never be written into a source file.
+function withDemeterKey(url: string, key: string): string {
+  return url.replace('://', `://${key}.`);
 }
 
 // Built on demand rather than at import time so it sees the env that vitest
 // loads from .env.preprod.
 export function preprodConfig(): NetworkConfig {
-  const projectId = process.env['BLOCKFROST_PROJECT_ID']?.trim();
-  if (!projectId) {
+  const graphqlKey = process.env['DEMETER_MIDNIGHT_GRAPHQL_API_KEY']?.trim();
+  const rpcKey = process.env['DEMETER_MIDNIGHT_RPC_API_KEY']?.trim();
+  if (!graphqlKey || !rpcKey) {
     throw new Error(
-      'BLOCKFROST_PROJECT_ID is not set. Add it to the repo-root .env.preprod ' +
-        '(gitignored) or export it in your shell.',
+      'Preprod needs DEMETER_MIDNIGHT_GRAPHQL_API_KEY and DEMETER_MIDNIGHT_RPC_API_KEY. Add them ' +
+        'to the repo-root .env.preprod (gitignored) or export them in your shell.',
     );
   }
   return {
     networkId: 'preprod',
-    indexer: withBlockfrostKey('https://midnight-preprod.blockfrost.io/api/v0', projectId),
-    indexerWS: withBlockfrostKey('wss://midnight-preprod.blockfrost.io/api/v0/ws', projectId),
-    node: withBlockfrostKey('https://rpc.midnight-preprod.blockfrost.io', projectId),
-    nodeWS: withBlockfrostKey('wss://rpc.midnight-preprod.blockfrost.io', projectId),
+    indexer: withDemeterKey('https://midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql', graphqlKey),
+    indexerWS: withDemeterKey('wss://midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql/ws', graphqlKey),
+    node: withDemeterKey('https://midnight-preprod.midnight-rpc-m1.dmtr.host/', rpcKey),
+    nodeWS: withDemeterKey('wss://midnight-preprod.midnight-rpc-m1.dmtr.host/', rpcKey),
     proofServer: process.env['MIDNIGHT_PROOF_SERVER'] ?? 'http://127.0.0.1:6300',
     faucet: 'https://midnight-tmnight-preprod.nethermind.dev/',
+  };
+}
+
+// A network that exists only in env: e.g. a private or short-lived network whose
+// endpoints arrive late. Set these in the gitignored repo-root .env.custom (see
+// .env.custom.example), or in the file named by MIDNIGHT_ENV_FILE, which is
+// layered on top of it (vitest.config.ts). Built on demand so it sees that env.
+export function customConfig(): NetworkConfig {
+  const required = [
+    'MIDNIGHT_NETWORK_ID',
+    'MIDNIGHT_NODE',
+    'MIDNIGHT_NODE_WS',
+    'MIDNIGHT_INDEXER',
+    'MIDNIGHT_INDEXER_WS',
+  ] as const;
+  const value = (name: string): string | undefined => process.env[name]?.trim() || undefined;
+  const missing = required.filter((name) => value(name) === undefined);
+  if (missing.length > 0) {
+    throw new Error(
+      `MIDNIGHT_NETWORK=custom needs ${missing.join(', ')}. Set them in the repo-root ` +
+        '.env.custom (see .env.custom.example), in the file named by MIDNIGHT_ENV_FILE, ' +
+        'or in your shell.',
+    );
+  }
+  return {
+    networkId: value('MIDNIGHT_NETWORK_ID')!,
+    indexer: value('MIDNIGHT_INDEXER')!,
+    indexerWS: value('MIDNIGHT_INDEXER_WS')!,
+    node: value('MIDNIGHT_NODE')!,
+    nodeWS: value('MIDNIGHT_NODE_WS')!,
+    proofServer: value('MIDNIGHT_PROOF_SERVER') ?? 'http://127.0.0.1:6300',
+    faucet: value('MIDNIGHT_FAUCET') ?? '',
   };
 }
 
@@ -88,9 +120,11 @@ export function getConfig(): NetworkConfig {
       return PREVIEW_CONFIG;
     case 'preprod':
       return preprodConfig();
+    case 'custom':
+      return customConfig();
     default:
       throw new Error(
-        `Unknown network: ${network}. Supported: 'local', 'preview', 'preprod'.`,
+        `Unknown network: ${network}. Supported: 'local', 'preview', 'preprod', 'custom'.`,
       );
   }
 }

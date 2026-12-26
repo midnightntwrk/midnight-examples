@@ -49,7 +49,7 @@ deploys with `contract/deploy-args.ts` and records the address in
 <!-- @if standalone -->
 When a preview or preprod run hangs or fails, run `npm run doctor:preview` or
 `npm run doctor:preprod` first. It checks the network's node, indexer, the
-indexer's lag, the proof server's version and, on preprod, the Blockfrost key.
+indexer's lag, the proof server's version and, on preprod, the Demeter keys.
 
 <!-- @endif -->
 ## Notes for agents
