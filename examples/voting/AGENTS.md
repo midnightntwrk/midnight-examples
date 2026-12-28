@@ -1,7 +1,7 @@
 # AGENTS.md — voting
 
-**Verified against:** Compact language `0.29`, compiler `0.37.0`,
-`@midnightntwrk/midnight-js-*` `6.0.0`, wallet SDK `2.0.1`, Node 22.
+**Verified against:** Compact language `0.30`, compiler `0.38.0`,
+`@midnightntwrk/midnight-js-*` `7.0.0-rc.1`, wallet SDK `2.0.1`, Node 22.
 
 ## What it teaches
 

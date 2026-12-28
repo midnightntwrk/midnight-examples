@@ -50,6 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { NAME_RE, assertNodeVersion, exitOnError, fail, writeFiles } from '../packages/mnkit/src/lib/template.mjs';
 import { gatePath, readJson, sourceHash } from '../packages/mnkit/src/lib/gates.mjs';
 import { SEED_FILES, UI_TEMPLATE_DIR, planUi, uiDetails, uiWarnings } from '../packages/mnkit/src/lib/ui.mjs';
+import { forExamples } from './lib/examples-toolchain.mjs';
 import { assertLockfileNpm, npmCommand } from './lib/npm.mjs';
 import { readAll, renderBlock, skeleton, VERIFICATION_FILE, withBlock } from './lib/verification.mjs';
 
@@ -60,6 +61,7 @@ const REPO_ROOT = path.resolve(SCRIPT_DIR, '..');
 /** Every UI's hand-run verification status, one generated table (lib/verification.mjs). */
 const VERIFIED_DOC = path.join(UI_TEMPLATE_DIR, 'VERIFIED.md');
 const EXAMPLES_DIR = path.join(REPO_ROOT, 'examples');
+const posix = (p) => p.split(path.sep).join('/');
 assertNodeVersion(REPO_ROOT);
 
 function usage() {
@@ -248,7 +250,10 @@ const plan = planUi(exampleDir, {
   networks: savedConfig?.networks ?? [],
   skipSeeds: mode !== 'create',
 });
-const { managed, configContent, files } = plan;
+const { managed, configContent } = plan;
+// The template is written for mnkit's pins; the examples may be a version ahead.
+const tc = readJson(path.join(REPO_ROOT, 'toolchain.json'));
+const files = plan.files.map((f) => ({ ...f, content: forExamples(tc, posix(f.templateRel), f.content) }));
 
 // --- manifest ----------------------------------------------------------------
 // ui/.template-files lists the template-owned files as of the last create or
@@ -256,7 +261,6 @@ const { managed, configContent, files } = plan;
 // linger in every generated UI and --check couldn't tell it from a file the
 // author added.
 const MANIFEST = '.template-files';
-const posix = (p) => p.split(path.sep).join('/');
 const templateOwned = files.filter((f) => !SEED_FILES.has(f.templateRel)).map((f) => posix(f.rel)).sort();
 const manifestContent =
   '# Template-owned files, written by `npm run new:ui`. Do not edit; --sync rewrites it.\n' +

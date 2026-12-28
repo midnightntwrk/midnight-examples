@@ -50,7 +50,7 @@ import {
   ZswapOutput,
   type ShieldedCoinInfo,
 } from "@midnightntwrk/midnight-js-protocol/v9";
-import type { Ledger9FinalizedTxData } from "@midnightntwrk/midnight-js-types";
+import type { Ledger10FinalizedTxData, Ledger9FinalizedTxData } from "@midnightntwrk/midnight-js-types";
 import { toHex } from "@midnightntwrk/midnight-js-utils";
 import { MidnightBech32m, ShieldedAddress } from "@midnightntwrk/wallet-sdk-address-format";
 import { map, type Observable } from "rxjs";
@@ -414,10 +414,12 @@ export interface TxOutputs {
 }
 
 /**
- * Reads the outputs `escrowMtIndex` needs from a finalized call. Midnight.js 5
- * returns the transaction as an era-tagged handle, so decode it first.
+ * Reads the outputs `escrowMtIndex` needs from a finalized call. Midnight.js
+ * returns the transaction as an era-tagged handle, so decode it first. This
+ * contract is compiled for ledger 9, so its calls are ledger 9 transactions.
  */
-export function txOutputs(data: Ledger9FinalizedTxData): TxOutputs {
+export function txOutputs(data: Ledger9FinalizedTxData | Ledger10FinalizedTxData): TxOutputs {
+  if (data.tx.era !== "v9") throw new Error(`Expected a ledger 9 transaction, got ${data.tx.era}.`);
   const tx = Transaction.deserialize("signature", "proof", "binding", data.tx.serialize());
   return { txId: data.txId, outputs: tx.guaranteedOffer?.outputs ?? [] };
 }

@@ -115,7 +115,7 @@ export class BrowserLeaderboardManager {
 
 const COMPATIBLE_CONNECTOR_API_VERSION = '4.x';
 
-/** How long a built transaction stays valid, in seconds (Midnight.js 6 `config.ttlSeconds`). */
+/** How long a built transaction stays valid, in seconds (Midnight.js 7 `config.ttlSeconds`). */
 const TX_TTL_SECONDS = 3600;
 
 const initializeProviders = async (logger: Logger): Promise<LeaderboardProviders> => {
@@ -133,7 +133,7 @@ const initializeProviders = async (logger: Logger): Promise<LeaderboardProviders
   const proofProvider = await dappConnectorProofProvider(
     connectedAPI,
     zkConfigProvider,
-    ledger.CostModel.initialCostModel(),
+    { v9: ledger.CostModel.initialCostModel() },
   );
 
   return {
@@ -147,7 +147,7 @@ const initializeProviders = async (logger: Logger): Promise<LeaderboardProviders
       config.indexerWsUri,
       WebSocket as unknown as Parameters<typeof indexerPublicDataProvider>[2],
     ),
-    // Midnight.js 6 providers are tagged with the ledger eras they serve. Lace
+    // Midnight.js 7 providers are tagged with the ledger eras they serve. Lace
     // works with Ledger 9 transactions; these wrappers lift the Ledger 9-only
     // implementations into the tagged interfaces.
     walletProvider: createLedger9WalletProvider({

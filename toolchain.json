@@ -1,5 +1,5 @@
 {
-  "$comment": "The one toolchain pin. Every other copy (README table, ci.yaml, compose.yml, package.json, .nvmrc, pragmas) must agree: `npm run toolchain:check`. Bump versions here first, in one coordinated pass; on main, the sync-docs-matrix workflow opens a midnight-docs PR moving the docs' compatibility matrix to match (docs/compatibility-matrix.md). mnkit generates projects from these pins, and the examples, their UIs and the runtime packages use the same ones. Midnight.js, testkit-js and dapp-connector-api are published under @midnightntwrk; compact-runtime is still @midnight-ntwrk, the import compactc emits. `overrides` is the root package.json's npm overrides (an `a/b` key is the scoped override `a: { b }`). `networks` holds each network's public endpoints, which every src/config.ts must use and `mnkit doctor --network` probes; preprod is Blockfrost, whose project ID is added at runtime from BLOCKFROST_PROJECT_ID and never stored here.",
+  "$comment": "The one toolchain pin. Every other copy (README table, ci.yaml, compose.yml, package.json, .nvmrc, pragmas) must agree: `npm run toolchain:check`. Bump versions here first, in one coordinated pass; on main, the sync-docs-matrix workflow opens a midnight-docs PR moving the docs' compatibility matrix to match (docs/compatibility-matrix.md). mnkit generates projects from the top-level pins, and the runtime packages use the same ones; the examples and their UIs are a version ahead (`examples`). Midnight.js, testkit-js and dapp-connector-api are published under @midnightntwrk; compact-runtime is still @midnight-ntwrk, the import compactc emits. `overrides` is the root package.json's npm overrides (an `a/b` key is the scoped override `a: { b }`). `networks` holds each network's public endpoints, which every src/config.ts must use and `mnkit doctor --network` probes; preprod is Blockfrost, whose project ID is added at runtime from BLOCKFROST_PROJECT_ID and never stored here.",
   "compact": {
     "compiler": "0.37.0",
     "language": "0.29",
@@ -18,6 +18,18 @@
     "dapp-connector-api": "4.1.0",
     "vitest": "5.1.2",
     "vite": "6.4.6"
+  },
+  "examples": {
+    "$comment": "The examples' pins, where they differ from mnkit's (the top level, which mnkit scaffolds with). examples/* and examples/*/ui read compact and npm from here and everything else (node, npm CLI, images, networks, overrides) from the top level. mnkit, its templates and fixtures, and the mnkit-* runtime packages (packages/*) stay on the top level until mnkit moves. compactc 0.38 emits imports of @midnightntwrk/compact-runtime-v1, the new name of @midnight-ntwrk/compact-runtime. Midnight.js 7 is a release candidate: move to 7.0.0 before merging this to main.",
+    "compact": {
+      "compiler": "0.38.0",
+      "language": "0.30"
+    },
+    "npm": {
+      "midnight-js": "7.0.0-rc.1",
+      "testkit-js": "7.0.0-rc.1",
+      "compact-runtime-v1": "0.23.0"
+    }
   },
   "images": {
     "midnightntwrk/proof-server": "9.0.2",

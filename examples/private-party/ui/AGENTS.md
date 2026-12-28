@@ -9,10 +9,10 @@ This file is template-owned. Its source is `packages/mnkit/templates/ui/AGENTS.m
 every generated UI gets an identical copy. Edit the template, then run
 `npm run new:ui -- --sync-all`.
 
-**Verified against:** `midnight-js-*` 6.0.0 (Ledger 9),
+**Verified against:** `midnight-js-*` 7.0.0-rc.1 (Ledger 9),
 `@midnightntwrk/dapp-connector-api` 4.1.0, Vite 6.4.6, vitest 5, React 19,
 Node 22: typecheck, unit tests and build. The UIs have been tested in a
-browser with a wallet on Ledger 9 with Midnight.js 5, not yet with 6; `VERIFIED.md` records which steps were
+browser with a wallet on Ledger 9 with Midnight.js 5, not yet with 6 or 7; `VERIFIED.md` records which steps were
 verified step by step (those entries predate Ledger 9).
 
 ## Quick recipe
@@ -70,7 +70,7 @@ and swaps only the **providers** for browser versions:
 | Compiled contract | `contract/index.ts` (uses `node:path`) | `contract.ts`: imports `contract/managed/<name>/contract/index.js` directly |
 | Public data | `indexerPublicDataProvider(config…)` | same, URIs from the wallet's `getConfiguration()`, **plus `window.WebSocket`** |
 | ZK config | `NodeZkConfigProvider(zkConfigPath)` | `FetchZkConfigProvider(origin + "/managed/<name>")` |
-| Proofs | `httpClientProofProvider(proofServer)` | `dappConnectorProofProvider(api, zk, CostModel.initialCostModel())` or `httpClientProofProvider` (user toggle) |
+| Proofs | `httpClientProofProvider(proofServer)` | `dappConnectorProofProvider(api, zk, { v9: CostModel.initialCostModel() })` or `httpClientProofProvider` (user toggle) |
 | Wallet/submit | wallet-sdk `WalletFacade` | DApp Connector: `balanceUnsealedTransaction` + `submitTransaction` (hex) |
 | Private state | `levelPrivateStateProvider` (disk) | `--private-state persistent`: the same `levelPrivateStateProvider` on IndexedDB, behind a passphrase; `memory`: `inMemoryPrivateStateProvider` (lost on reload) |
 | Contract calls | `deployContract` / `submitCallTx` in `test/*.test.ts` | the same calls in `<name>-api.ts` |
@@ -305,7 +305,7 @@ battleship's `ShipForm`.
 
 ### 4. Pins (already set by the template; keep them)
 
-- **Exact versions:** `midnight-js-*` `6.0.0`,
+- **Exact versions:** `midnight-js-*` `7.0.0-rc.1`,
   `@midnightntwrk/wallet-sdk-address-format` `4.0.1` and
   `@midnightntwrk/dapp-connector-api` `4.1.0`.
 - **`@swc/core` `1.15.47` under `vite-plugin-top-level-await`** (an override

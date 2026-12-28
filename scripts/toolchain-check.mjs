@@ -32,6 +32,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { npmOverrides } from '../packages/mnkit/src/lib/scaffold.mjs';
 import { pinFor } from '../packages/mnkit/src/lib/toolchain.mjs';
+import { EXAMPLES_RUNTIME, examplePinFor, examplesToolchain } from './lib/examples-toolchain.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tc = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'toolchain.json'), 'utf8'));
@@ -57,23 +58,33 @@ const dirsUnder = (d) =>
         .filter((e) => e.isDirectory())
         .map((e) => path.join(REPO_ROOT, d, e.name))
     : [];
+const exampleProjects = dirsUnder('examples').flatMap((d) => [d, path.join(d, 'ui')]);
 const projects = [
   ...dirsUnder(path.join('packages', 'mnkit', 'templates')),
-  ...dirsUnder('examples').flatMap((d) => [d, path.join(d, 'ui')]),
+  ...exampleProjects,
   ...dirsUnder('packages'),
 ].filter((d) => fs.existsSync(path.join(d, 'package.json')));
+
+// examples/* and their UIs read toolchain.json's `examples` section over the top
+// level; mnkit, its templates and fixtures and the runtime packages read the top
+// level.
+const tcExamples = examplesToolchain(tc);
+const exampleSet = new Set(exampleProjects);
+const tcFor = (dir) => (exampleSet.has(dir) ? tcExamples : tc);
 
 // --- README table -----------------------------------------------------------
 {
   const f = path.join(REPO_ROOT, 'README.md');
   const src = read(f);
   const rows = [
-    ['Compact language', /^\| Compact language \(`pragma`\) \| `([^`]+)` \|/m, tc.compact.language],
-    ['Compact compiler', /^\| Compact compiler .*\| `([^`]+)` \|/m, tc.compact.compiler],
-    ['midnight-js', /^\| `@midnightntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tc.npm['midnight-js']],
-    ['testkit-js', /^\| `@midnightntwrk\/testkit-js` \| `([^`]+)` \|/m, tc.npm['testkit-js']],
-    ['compact-runtime', /^\| `@midnight-ntwrk\/compact-runtime` \| `([^`]+)` \|/m, tc.npm['compact-runtime']],
-    ['dapp-connector-api', /^\| `@midnightntwrk\/dapp-connector-api` \| `([^`]+)` \|/m, tc.npm['dapp-connector-api']],
+    ['Compact language', /^\| Compact language \(`pragma`\) \| `([^`]+)` \|/m, tcExamples.compact.language],
+    ['Compact compiler', /^\| Compact compiler .*\| `([^`]+)` \|/m, tcExamples.compact.compiler],
+    ['midnight-js', /^\| `@midnightntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tcExamples.npm['midnight-js']],
+    ['testkit-js', /^\| `@midnightntwrk\/testkit-js` \| `([^`]+)` \|/m, tcExamples.npm['testkit-js']],
+    ['compact-runtime-v1', /^\| `@midnightntwrk\/compact-runtime-v1` \| `([^`]+)` \|/m, tcExamples.npm['compact-runtime-v1']],
+    ['dapp-connector-api', /^\| `@midnightntwrk\/dapp-connector-api` \| `([^`]+)` \|/m, tcExamples.npm['dapp-connector-api']],
+    ['mnkit compiler', /^\| mnkit: Compact compiler \| `([^`]+)` \|/m, tc.compact.compiler],
+    ['mnkit midnight-js', /^\| mnkit: `@midnightntwrk\/midnight-js-\*` \| `([^`]+)` \|/m, tc.npm['midnight-js']],
     ['wallet SDK', /^\| wallet SDK \| `([^`]+)` \|/m, tc.npm['wallet-sdk']],
     ['Node.js', /^\| Node\.js \| `([^`]+)` /m, tc.node],
     ['npm', /^\| npm \| `([^`]+)` /m, tc.npmCli],
@@ -92,7 +103,17 @@ const projects = [
     // Any value form: bare, '…' or "…". Anything but a plain version is a mismatch.
     const hits = [...src.matchAll(/compact-version:\s*['"]?([^'"\s#]*)['"]?/g)];
     if (hits.length === 0 && name === 'ci.yaml') problems.push(`${rel(f)}: no compact-version found`);
-    for (const m of hits) expect(`${rel(f)}:${lineOf(src, m.index)}`, 'compact-version', m[1], tc.compact.compiler);
+    // ci.yaml's example and ui jobs build the examples (toolchain.json
+    // `examples`); every other job, and every other workflow, is mnkit's.
+    const jobAt = (index) => {
+      let job = null;
+      for (const j of src.matchAll(/^  ([A-Za-z0-9_-]+):\s*$/gm)) if (j.index < index) job = j[1];
+      return job;
+    };
+    for (const m of hits) {
+      const want = name === 'ci.yaml' && ['example', 'ui'].includes(jobAt(m.index)) ? tcExamples : tc;
+      expect(`${rel(f)}:${lineOf(src, m.index)}`, 'compact-version', m[1], want.compact.compiler);
+    }
     for (const m of src.matchAll(/\bnpm@([0-9][^\s'"]*)/g)) expect(`${rel(f)}:${lineOf(src, m.index)}`, 'npm', m[1], tc.npmCli);
   }
 }
@@ -104,15 +125,20 @@ expect('.nvmrc', 'Node', read(path.join(REPO_ROOT, '.nvmrc')).trim(), tc.node);
   expect('package.json', 'engines.node', root.engines?.node, `>=${tc.node}.0.0`);
   const pm = root.devEngines?.packageManager;
   expect('package.json', 'devEngines.packageManager', pm && `${pm.name}@${pm.version}`, `npm@>=${NPM_FLOOR}`);
-  // The root pins compact-runtime so npm hoists the pinned one: a UI
-  // (examples/<name>/ui) imports it and can't have a nested copy (see the
-  // package-lock check below).
-  expect(
-    'package.json',
-    'devDependencies["@midnight-ntwrk/compact-runtime"]',
-    root.devDependencies?.['@midnight-ntwrk/compact-runtime'],
-    tc.npm['compact-runtime'],
-  );
+  // The root pins the examples' runtime and every Midnight.js package they use,
+  // so npm hoists those and nests mnkit's older ones under packages/*. A UI
+  // (examples/<name>/ui) can't have a nested copy (see the package-lock check
+  // below), and one hoisted copy keeps a process from loading two.
+  const hoisted = new Set([EXAMPLES_RUNTIME]);
+  for (const dir of exampleProjects.filter((d) => fs.existsSync(path.join(d, 'package.json')))) {
+    const p = JSON.parse(read(path.join(dir, 'package.json')));
+    for (const pkg of Object.keys({ ...p.dependencies, ...p.devDependencies })) {
+      if (/^@midnightntwrk\/(midnight-js-|testkit-js$)/.test(pkg)) hoisted.add(pkg);
+    }
+  }
+  for (const pkg of new Set([...hoisted, ...Object.keys(root.devDependencies ?? {}).filter(isMidnight)])) {
+    expect('package.json', `devDependencies["${pkg}"]`, root.devDependencies?.[pkg], hoisted.has(pkg) ? examplePinFor(tc, pkg) : undefined);
+  }
   // toolchain.json's Midnight overrides in npm syntax, and no other Midnight ones.
   const want = npmOverrides(tc.overrides);
   for (const pkg of new Set([...Object.keys(want), ...Object.keys(root.overrides ?? {})].filter(isMidnight))) {
@@ -182,16 +208,21 @@ for (const dir of projects) {
   const f = path.join(dir, 'package.json');
   const p = JSON.parse(read(f));
   expect(rel(f), 'engines.node', p.engines?.node, `>=${tc.node}.0.0`);
+  const isExample = exampleSet.has(dir);
   for (const field of ['dependencies', 'devDependencies', 'peerDependencies']) {
     for (const [pkg, spec] of Object.entries(p[field] ?? {})) {
       if (!isMidnight(pkg)) continue;
       const peer = field === 'peerDependencies';
-      // Midnight.js 6 is published only under @midnightntwrk.
+      // Midnight.js 6 and later are published only under @midnightntwrk.
       if (/^@midnight-ntwrk\/(midnight-js-|testkit-js$|dapp-connector-api$)/.test(pkg)) {
         problems.push(`${rel(f)}: ${field}["${pkg}"] is the old scope; use @midnightntwrk/${pkg.slice('@midnight-ntwrk/'.length)}`);
         continue;
       }
-      const want = pinFor(tc, pkg, { peer });
+      if (isExample && pkg === '@midnight-ntwrk/compact-runtime') {
+        problems.push(`${rel(f)}: ${field}["${pkg}"] is the old name; use ${EXAMPLES_RUNTIME}`);
+        continue;
+      }
+      const want = isExample ? examplePinFor(tc, pkg, { peer }) : pinFor(tc, pkg, { peer });
       if (want) expect(rel(f), `${field}["${pkg}"]`, spec, want);
       // Every other Midnight package but the lockstep runtime packages needs a pin.
       else if (!/^(@midnightntwrk\/mnkit-|@midnight-ntwrk\/example-)/.test(pkg)) {
@@ -216,7 +247,7 @@ for (const dir of [...projects, ...dirsUnder(path.join('packages', 'mnkit', 'tes
     const src = read(f);
     const m = /pragma\s+language_version\s+([^;]+);/.exec(src);
     // A module-only file (zk-loan's schnorr.compact) may leave the pragma to its importer.
-    if (m) expect(rel(f), 'pragma language_version', m[1].trim(), tc.compact.language);
+    if (m) expect(rel(f), 'pragma language_version', m[1].trim(), tcFor(dir).compact.language);
   }
 }
 

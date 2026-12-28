@@ -111,8 +111,9 @@ export const isTemplateOwned = (rel) => {
  */
 export const LATE_SEEDS = ['contract/deploy-args.ts'];
 
-/** The pins a standalone project uses, as mnkit.json records them: not the repo's comment or CI npm. */
-export const projectToolchain = (tc) => Object.fromEntries(Object.entries(tc).filter(([k]) => k !== '$comment' && k !== 'npmCli'));
+/** The pins a standalone project uses, as mnkit.json records them: not the repo's comment, CI npm or examples' pins. */
+export const projectToolchain = (tc) =>
+  Object.fromEntries(Object.entries(tc).filter(([k]) => !['$comment', 'npmCli', 'examples'].includes(k)));
 
 /** sha256 of a file's content with LF line endings, as mnkit.json records it. */
 export const fileHash = (content) => createHash('sha256').update(toLf(content)).digest('hex');

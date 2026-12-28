@@ -237,6 +237,6 @@ async function createProofProvider<C extends string>(
   return dappConnectorProofProvider(
     api,
     zkConfigProvider,
-    CostModel.initialCostModel(),
+    { v9: CostModel.initialCostModel() },
   );
 }

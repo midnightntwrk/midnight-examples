@@ -28,8 +28,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validate } from '../packages/mnkit/src/commands/validate.mjs';
-import { preflight } from '../packages/mnkit/src/lib/preflight.mjs';
+import { checkCompactVersion, preflight } from '../packages/mnkit/src/lib/preflight.mjs';
 import { exitOnError, fail } from '../packages/mnkit/src/lib/template.mjs';
+import { examplesToolchain } from './lib/examples-toolchain.mjs';
 
 exitOnError();
 
@@ -53,6 +54,10 @@ for (let i = 0; i < args.length; i++) {
 if (!fs.existsSync(path.join(EXAMPLE_DIR, 'compose.yml'))) {
   fail('run this from an example directory (one with a compose.yml), via `npm run validate`.');
 }
-preflight(REPO_ROOT, { compact: true, docker: true });
+preflight(REPO_ROOT, { docker: true });
+// The examples' compiler, not mnkit's (toolchain.json `examples`).
+const { compact } = examplesToolchain(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'toolchain.json'), 'utf8')));
+const compilerProblem = checkCompactVersion(compact.compiler, { asDefault: true });
+if (compilerProblem) fail(`preflight: ${compilerProblem}`);
 
 process.exitCode = await validate({ dir: EXAMPLE_DIR, keepNet, reuseNet, testFiles, reportPath });
