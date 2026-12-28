@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The examples' `src/wallet.ts` counts only NIGHT when it checks that a wallet is funded on a remote network. Before, any unshielded token passed, so a wallet with another token and no NIGHT got no faucet prompt, and then failed or waited for DUST until it timed out ([issue 184](https://github.com/midnightntwrk/midnight-examples/issues/184)).
 - `examples/silent-auction` enforces its reserve price. `claimWin` now needs the reserve to be revealed and the highest bid to meet it; before, the high bidder could claim below the reserve. `revealWin` moves to a new `REVEALED` state, so it runs once, and returns the NFT along with the deposit when the auction doesn't sell. The `revealWin` and `claimWin` circuits change, so their prover and verifier keys change: redeploy rather than pointing new code at an existing contract ([issue 165](https://github.com/midnightntwrk/midnight-examples/issues/165)).
 - `examples/leaderboard`: the UI's "✓ yours" tags are kept per contract, so an entry proven on one leaderboard no longer shows as yours on the next one you join or deploy. The error for a failed ownership proof now reads `This entry was not made with this browser's key.`, because the key lives in the browser's `localStorage`, not in the wallet. The README, the API tutorial and the network test's header said the local devnet wasn't on Ledger 9; `npm run test:local` passes on it, so they give the local commands first. Comments and tutorial prose that named Midnight.js 5 name Midnight.js 6, the pinned version.
 - `examples/leaderboard` turns on the wallet SDK's `skipLedgerV8DustHistory`, as the other examples do, so a new wallet's first sync on preprod skips the Ledger 8 DUST history (about 6 minutes instead of about 70). It was added on its own branch and missed the change that turned it on everywhere else.
@@ -36,6 +37,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Vite 6.4.6 (from 6.4.5) for the examples, their UIs, the `mnkit-*` packages and the mnkit templates, and 8.4.2 (from 8.3.4) for the copy `vite-node` installs. Both fix [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), remote code execution through a dev server exposed to the network with `--host` or `server.host`. No script or config here exposes it.
+
+## mnkit 0.2.1 (2026-12-28)
+
+Fixes for `mnkit` and its runtime packages. Update mnkit in your project and upgrade it: `npm install --save-dev mnkit@latest && npx mnkit upgrade`. `npm update` alone brings the funding fix, but not the rest.
+
+Preprod still goes through Blockfrost in this version, and Blockfrost closes its Midnight Preprod service on 30 December 2026. From then on `test:preprod`, `deploy:preprod` and `doctor:preprod` don't work until a later mnkit release moves preprod to another provider ([issue 175](https://github.com/midnightntwrk/midnight-examples/issues/175)). Local and Preview are not affected.
+
+### Changed
+
+- The local devnet (`compose.yml`) runs node 2.1.300 and indexer 4.4.200 (from 2.1.101 and 4.4.101). If you have a devnet running, recreate it: `npm run env:down`, then `npm run env:up`.
+- `mnkit add ui` writes jsdom 29 (from 26) for the UI's unit tests.
+
+### Fixed
+
+- On a remote network, `@midnightntwrk/mnkit-wallet` (`startWallet`, `waitForNightThenDust`) counts only NIGHT when it checks that a wallet is funded. Before, any unshielded token passed, so a wallet with another token and no NIGHT got no faucet prompt, and then failed or waited for DUST until it timed out ([issue 184](https://github.com/midnightntwrk/midnight-examples/issues/184)).
+- `mnkit init` no longer puts a Midnight Foundation license header on your project's TypeScript files. `mnkit upgrade` takes that exact header off the files of a project made with an earlier mnkit, including your contracts' helpers and tests; any other header stays ([issue 162](https://github.com/midnightntwrk/midnight-examples/issues/162)).
+
+### Security
+
+- Vite 6.4.6 (from 6.4.5) in generated projects and their UIs, for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), and jsdom 29 in the UI, for CVE-2026-133245 in parse5.
 
 ## mnkit 0.2.0 (2026-12-13)
 

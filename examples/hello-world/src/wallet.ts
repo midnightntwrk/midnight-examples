@@ -324,7 +324,8 @@ export function getOrCreateTestWallet(dir: string, networkId: string): { seed: s
 /** How long to wait for a human to visit the faucet, and for DUST to accrue. */
 const FUND_TIMEOUT_MS = Number(process.env['MIDNIGHT_FUND_TIMEOUT_MS'] ?? 30 * 60_000);
 
-const hasNight = (s: FacadeState) => Object.values(s.unshielded.balances).some((v) => v > 0n);
+/** Whether the wallet holds NIGHT. Other unshielded tokens don't count: only NIGHT generates DUST. */
+const hasNight = (s: FacadeState) => (s.unshielded.balances[unshieldedToken().raw] ?? 0n) > 0n;
 
 /** The indexer's latest block time, or undefined while it can't be read. */
 async function latestBlockTime(indexerHttpUrl: string, timeoutMs: number): Promise<Date | undefined> {

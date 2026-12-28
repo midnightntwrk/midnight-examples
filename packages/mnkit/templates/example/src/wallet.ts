@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -591,7 +593,8 @@ export function resolveWallet(network: string, role = 'ALICE'): ResolvedWallet {
 /** How long to wait for a human to visit the faucet, and for DUST to accrue. */
 const FUND_TIMEOUT_MS = Number(process.env['MIDNIGHT_FUND_TIMEOUT_MS'] ?? 30 * 60_000);
 
-const hasNight = (s: FacadeState) => Object.values(s.unshielded.balances).some((v) => v > 0n);
+/** Whether the wallet holds NIGHT. Other unshielded tokens don't count: only NIGHT generates DUST. */
+const hasNight = (s: FacadeState) => (s.unshielded.balances[unshieldedToken().raw] ?? 0n) > 0n;
 
 /** The indexer's latest block time, or undefined while it can't be read. */
 async function latestBlockTime(indexerHttpUrl: string, timeoutMs: number): Promise<Date | undefined> {

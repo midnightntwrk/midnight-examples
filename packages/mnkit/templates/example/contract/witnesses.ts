@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 // TypeScript implementations of the contract's witnesses — the off-chain logic
 // Compact cannot express. Each witness receives a WitnessContext and returns a
 // tuple [nextPrivateState, returnValue].
