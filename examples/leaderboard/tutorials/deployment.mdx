@@ -50,7 +50,7 @@ public once the site is live:
 
 | Variable | Required | Value |
 |---|---|---|
-| `VITE_BLOCKFROST_PROJECT_ID` | Yes | A Blockfrost **Midnight Preprod** project ID, for reading the leaderboard. |
+| `VITE_DEMETER_API_KEY` | Yes | A Demeter API key for the **Midnight Preprod** indexer (GraphQL), for reading the leaderboard. |
 | `VITE_DEFAULT_CONTRACT` | No | The address of the leaderboard the page opens with. Without it, visitors deploy or join one. |
 | `VITE_NETWORK_ID` | No | The network Lace must be on. Defaults to `preprod`. |
 
@@ -64,7 +64,7 @@ Fork midnight-examples on GitHub, then import it from the Vercel dashboard:
 1. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
 2. Click **Add New Project** and import your fork of `midnight-examples`.
 3. Set **Root Directory** to `examples/leaderboard`. Vercel reads `vercel.json` from there.
-4. Under **Environment Variables**, add `VITE_BLOCKFROST_PROJECT_ID`, and optionally
+4. Under **Environment Variables**, add `VITE_DEMETER_API_KEY`, and optionally
    `VITE_DEFAULT_CONTRACT`.
 5. Click **Deploy**.
 
@@ -84,7 +84,7 @@ check the ownership proof end to end.
 |-----------|---------|
 | Frontend and circuit keys | Vercel (static files) |
 | Chain | Midnight Preprod |
-| Leaderboard reads | Blockfrost's Midnight Preprod indexer |
+| Leaderboard reads | Demeter's Midnight Preprod indexer |
 | Wallet, fees, and proof generation | Lace (proving is delegated to the wallet) |
 | Test tokens | Preprod faucet |
 

@@ -63,7 +63,7 @@ Commands:
                     files; --skip-install)
   doctor            check Node, Docker, the Compact compiler and the local ports
                     (--network <net>: also check local, preview or preprod: node, indexer
-                    and its lag, the proof server's version, preprod's Blockfrost key)
+                    and its lag, the proof server's version, preprod's Demeter keys)
 
 Options:
   -h, --help        show this help

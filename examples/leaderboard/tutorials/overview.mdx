@@ -56,8 +56,8 @@ Later they can prove that an entry is theirs with a zero-knowledge proof.
 - [Docker](https://docs.docker.com/desktop/), for the local proof server.
 - The [Lace wallet](https://chromewebstore.google.com/detail/lace/gafhhkghbfjjkeiendhlofajokpaflmk)
   browser extension.
-- A [Blockfrost](https://blockfrost.io/) project ID for **Midnight Preprod**. The DApp reads the
-  leaderboard from Blockfrost's Preprod indexer.
+- A [Demeter](https://demeter.run/) API key for the **Midnight Preprod** indexer (GraphQL). The
+  DApp reads the leaderboard from it.
 
 ### Wallet setup
 
@@ -83,7 +83,7 @@ Later they can prove that an entry is theirs with a zero-knowledge proof.
   (balance, sign, │ (contract   │      files   │ (from Vercel)
    submit, proofs)│  state)     │              │
                   ▼             ▼              ▼
-           Midnight Preprod   Blockfrost     the DApp's own origin
+           Midnight Preprod   Demeter        the DApp's own origin
 ```
 
 - **Writes** go through Lace. The DApp builds the transaction and has it proven with the

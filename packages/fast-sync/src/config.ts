@@ -30,42 +30,40 @@ export const PREVIEW_CONFIG: NetworkConfig = {
   faucet: 'https://midnight-tmnight-preview.nethermind.dev/',
 };
 
-// Preprod goes through Blockfrost: the official preprod indexer is no longer
-// served. Blockfrost rejects every request without a project token, and the
-// SDK's indexer, wallet and node clients only take URLs, so the token rides
-// along as a `project_id` query parameter. It is read from
-// BLOCKFROST_PROJECT_ID (set it in the gitignored repo-root .env.preprod) and
-// must never be written into a source file.
+// Preprod goes through Demeter, which rejects every request without an API key
+// and has a separate key for its indexer and its node RPC. The SDK's indexer,
+// wallet and node clients only take URLs, so each key goes in as the first label
+// of the host. They are read from the variables below (set them in the
+// gitignored repo-root .env.preprod) and must never be written into a source file.
 //
-// Blockfrost numbers ledger events and transactions differently from the
-// official indexer, so saved wallet state is only valid on the indexer that
-// produced it (see chain-identity.ts).
-export function withBlockfrostKey(url: string, projectId: string): string {
-  const sep = url.includes('?') ? '&' : '?';
-  return `${url}${sep}project_id=${encodeURIComponent(projectId)}`;
+// Demeter numbers ledger events and transactions as Blockfrost did, so wallet
+// state saved on Blockfrost still restores (see chain-identity.ts).
+export function withDemeterKey(url: string, key: string): string {
+  return url.replace('://', `://${key}.`);
 }
 
-/** Strip the Blockfrost token from a URL so it can be logged or shown. */
+/** Hide the Demeter key in a URL so it can be logged or shown. */
 export function redactUrl(url: string): string {
-  return url.replace(/([?&]project_id=)[^&]*/g, '$1<redacted>');
+  return url.replace(/:\/\/[^./]+(?=\.[^./]+\.[^./]+\.dmtr\.host)/g, '://<redacted>');
 }
 
 // Built on demand rather than at import time so it sees the env that vitest
 // (or the caller's shell) loads from .env.preprod.
 export function preprodConfig(): NetworkConfig {
-  const projectId = process.env['BLOCKFROST_PROJECT_ID']?.trim();
-  if (!projectId) {
+  const graphqlKey = process.env['DEMETER_MIDNIGHT_GRAPHQL_API_KEY']?.trim();
+  const rpcKey = process.env['DEMETER_MIDNIGHT_RPC_API_KEY']?.trim();
+  if (!graphqlKey || !rpcKey) {
     throw new Error(
-      'BLOCKFROST_PROJECT_ID is not set. Add it to the repo-root .env.preprod ' +
-        '(gitignored) or export it in your shell.',
+      'Preprod needs DEMETER_MIDNIGHT_GRAPHQL_API_KEY and DEMETER_MIDNIGHT_RPC_API_KEY. Add them ' +
+        'to the repo-root .env.preprod (gitignored) or export them in your shell.',
     );
   }
   return {
     networkId: 'preprod',
-    indexer: withBlockfrostKey('https://midnight-preprod.blockfrost.io/api/v0', projectId),
-    indexerWS: withBlockfrostKey('wss://midnight-preprod.blockfrost.io/api/v0/ws', projectId),
-    node: withBlockfrostKey('https://rpc.midnight-preprod.blockfrost.io', projectId),
-    nodeWS: withBlockfrostKey('wss://rpc.midnight-preprod.blockfrost.io', projectId),
+    indexer: withDemeterKey('https://midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql', graphqlKey),
+    indexerWS: withDemeterKey('wss://midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql/ws', graphqlKey),
+    node: withDemeterKey('https://midnight-preprod.midnight-rpc-m1.dmtr.host/', rpcKey),
+    nodeWS: withDemeterKey('wss://midnight-preprod.midnight-rpc-m1.dmtr.host/', rpcKey),
     proofServer: process.env['MIDNIGHT_PROOF_SERVER'] ?? 'http://127.0.0.1:6300',
     faucet: 'https://midnight-tmnight-preprod.nethermind.dev/',
   };

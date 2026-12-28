@@ -231,7 +231,7 @@ for (const dir of [...projects, ...dirsUnder(path.join('packages', 'mnkit', 'tes
     const src = read(f);
     for (const m of src.matchAll(/(?:https?|wss?):\/\/[^'"`\s]+/g)) {
       const url = m[0];
-      if (!/^[a-z]+:\/\/[^/?]*(midnight\.network|blockfrost\.io)\b/.test(url)) continue;
+      if (!/^[a-z]+:\/\/[^/?]*(midnight\.network|blockfrost\.io|dmtr\.host)\b/.test(url)) continue;
       if (!known.has(url)) problems.push(`${rel(f)}:${lineOf(src, m.index)}: endpoint ${url} is not in toolchain.json networks`);
     }
   }

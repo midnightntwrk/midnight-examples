@@ -73,12 +73,12 @@ npm run test:preview
 
 You need the [Lace wallet](https://www.lace.io/) set to Preprod, with tNIGHT
 from the [Preprod faucet](https://midnight-tmnight-preprod.nethermind.dev/) and
-DUST generated from it. Reading the leaderboard needs a Blockfrost Midnight
-Preprod project ID:
+DUST generated from it. Reading the leaderboard needs a
+[Demeter](https://demeter.run/) API key for the Midnight Preprod indexer (GraphQL):
 
 ```bash
 cd ui
-VITE_BLOCKFROST_PROJECT_ID=<your project id> npm run dev
+VITE_DEMETER_API_KEY=<your GraphQL API key> npm run dev
 ```
 
 Open http://localhost:3000, connect Lace, and deploy a new leaderboard or join
@@ -91,7 +91,7 @@ Import `midnightntwrk/midnight-examples` (or your fork) into Vercel and set:
 - **Root Directory:** `examples/leaderboard`. Vercel then reads
   [`vercel.json`](vercel.json), which installs from the repo root and builds
   `ui/`.
-- **Environment variables:** `VITE_BLOCKFROST_PROJECT_ID`, and optionally
+- **Environment variables:** `VITE_DEMETER_API_KEY`, and optionally
   `VITE_DEFAULT_CONTRACT` (the leaderboard the page opens with) and
   `VITE_NETWORK_ID` (defaults to `preprod`).
 

@@ -1,6 +1,8 @@
 import { checkChainStamp, readChainStamp, type ChainStamp } from './chain-identity.js';
+import { redactUrl } from './config.js';
 
 const INDEXER = 'https://indexer.example.test/api/v4/graphql?project_id=secret';
+const DEMETER = 'https://secretkey.midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql';
 const HASH = 'ab'.repeat(32);
 const STAMP: ChainStamp = { indexer: 'indexer.example.test', height: 500, blockHash: HASH };
 
@@ -46,8 +48,20 @@ describe('checkChainStamp', () => {
     expect(await checkChainStamp(INDEXER, STAMP, indexer({ block: null }))).toMatch(/no block 500/);
   });
 
-  it('fails when the indexer is unreachable', async () => {
-    expect(await checkChainStamp(INDEXER, STAMP, unreachable)).toMatch(/can't be reached/);
+  it('throws when the indexer is unreachable, so the caller keeps the state', async () => {
+    await expect(checkChainStamp(INDEXER, STAMP, unreachable)).rejects.toThrow(/Could not check.*state is kept/);
+  });
+
+  it('waits and retries when the indexer is rate limiting', async () => {
+    let calls = 0;
+    const limited = (async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response('', { status: 429, headers: { 'retry-after': '1' } })
+        : new Response(JSON.stringify({ data: { block: { hash: HASH } } }), { status: 200 });
+    }) as typeof fetch;
+    expect(await checkChainStamp(INDEXER, STAMP, limited)).toBeNull();
+    expect(calls).toBe(2);
   });
 
   it('fails for state synced against another indexer, without asking the chain', async () => {
@@ -57,5 +71,19 @@ describe('checkChainStamp', () => {
       /indexer\.example\.test, not midnight-preprod\.blockfrost\.io/,
     );
     expect(queries).toHaveLength(0);
+  });
+
+  it('accepts Blockfrost preprod state on Demeter, which numbers events the same, if the block matches', async () => {
+    const stamp = { ...STAMP, indexer: 'midnight-preprod.blockfrost.io' };
+    expect(await checkChainStamp(DEMETER, stamp, indexer({ block: { hash: HASH } }))).toBeNull();
+    expect(await checkChainStamp(DEMETER, stamp, indexer({ block: { hash: 'cd'.repeat(32) } }))).toMatch(/reset/);
+  });
+
+  it('never puts the Demeter key in a stamp or a message', async () => {
+    const stamp = await readChainStamp(DEMETER, indexer({ block: { height: 500, hash: HASH } }));
+    expect(stamp?.indexer).toBe('midnight-preprod.midnight-graphql-m1.dmtr.host');
+    expect(await checkChainStamp(DEMETER, STAMP, unreachable)).not.toContain('secretkey');
+    await expect(checkChainStamp(DEMETER, stamp!, unreachable)).rejects.toThrow(/^(?!.*secretkey)/s);
+    expect(redactUrl(DEMETER)).toBe('https://<redacted>.midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql');
   });
 });

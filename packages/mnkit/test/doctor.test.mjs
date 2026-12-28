@@ -17,14 +17,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { main } from '../src/cli.mjs';
-import { blockfrostProjectId, checkNetwork, redact, runNetworkChecks } from '../src/commands/doctor.mjs';
+import { checkNetwork, demeterKey, redact, runNetworkChecks } from '../src/commands/doctor.mjs';
 import { loadToolchain } from '../src/lib/toolchain.mjs';
 import { cleanup, tmpDir } from './helpers.mjs';
 
 afterEach(cleanup);
 
 const TC = { ...loadToolchain(), images: { ...loadToolchain().images, 'midnightntwrk/proof-server': '8.1.3' } };
-const PROJECT_ID = 'preprod-test-project';
+const KEY = 'preprodtestkey';
+const GRAPHQL = 'DEMETER_MIDNIGHT_GRAPHQL_API_KEY';
+const RPC = 'DEMETER_MIDNIGHT_RPC_API_KEY';
 
 /** A directory with a .git, so the .env.preprod search stops there. */
 function repo(envPreprod = null) {
@@ -112,49 +114,53 @@ describe('mnkit doctor --network', () => {
     expect(urls).toContain('http://prover:6300/version');
   });
 
-  it('fails preprod without a Blockfrost project ID and skips the node and indexer', async () => {
+  it('fails preprod without the Demeter keys and skips the node and indexer', async () => {
     const { fetch, urls } = fakeFetch();
-    const checks = await runNetworkChecks('preprod', { tc: TC, dir: repo(), env: {}, fetch });
-    expect(checks.map((c) => c.name)).toEqual(['Blockfrost project ID', 'proof server 8.1.3']);
-    expect(checks[0]).toMatchObject({ ok: false });
-    expect(checks[0].detail).toMatch(/BLOCKFROST_PROJECT_ID is not set/);
+    const checks = await runNetworkChecks('preprod', { tc: TC, dir: repo(`${GRAPHQL}=${KEY}\n`), env: {}, fetch });
+    expect(checks.map((c) => [c.name, c.ok])).toEqual([
+      ['Demeter indexer key', true],
+      ['Demeter node key', false],
+      ['proof server 8.1.3', true],
+    ]);
+    expect(checks[1].detail).toMatch(/DEMETER_MIDNIGHT_RPC_API_KEY is not set/);
     expect(urls).toEqual(['http://127.0.0.1:6300/version']);
   });
 
-  it("reads the project ID from .env.preprod, sends it, and never prints it", async () => {
-    const { fetch, urls } = fakeFetch({ status: { indexer: 403 } });
-    const dir = repo(`BLOCKFROST_PROJECT_ID=${PROJECT_ID}\n`);
+  it('reads the keys from .env.preprod, sends each to its own service, and never prints them', async () => {
+    const { fetch, urls } = fakeFetch({ status: { indexer: 401, node: 429 } });
+    const dir = repo(`${GRAPHQL}=${KEY}\n${RPC}=${KEY}2\n`);
     const checks = await runNetworkChecks('preprod', { tc: TC, dir, env: {}, fetch });
     const c = byName(checks);
-    expect(c['Blockfrost project ID']).toMatchObject({ ok: true, detail: 'set, from .env.preprod' });
-    expect(urls).toContain(`${TC.networks.preprod.node}?project_id=${PROJECT_ID}`);
-    expect(c.indexer.ok).toBe(false);
-    expect(c.indexer.detail).toMatch(/Blockfrost rejected the project ID \(403\): it is wrong, or for another network/);
-    expect(JSON.stringify(checks)).not.toContain(PROJECT_ID);
+    expect(c['Demeter indexer key']).toMatchObject({ ok: true, detail: 'set, from .env.preprod' });
+    expect(urls).toContain(TC.networks.preprod.indexer.replace('://', `://${KEY}.`));
+    expect(urls).toContain(TC.networks.preprod.node.replace('://', `://${KEY}2.`));
+    expect(c.indexer.detail).toMatch(/Demeter rejected DEMETER_MIDNIGHT_GRAPHQL_API_KEY \(401\)/);
+    expect(c['node RPC'].detail).toMatch(/Demeter is rate limiting DEMETER_MIDNIGHT_RPC_API_KEY \(429\)/);
+    expect(JSON.stringify(checks)).not.toContain(KEY);
   });
 
-  it("prefers BLOCKFROST_PROJECT_ID from the environment, and reads a monorepo example's from the repo root", () => {
-    const dir = repo(`BLOCKFROST_PROJECT_ID=${PROJECT_ID}\n`);
+  it("prefers a key from the environment, and reads a monorepo example's from the repo root", () => {
+    const dir = repo(`${GRAPHQL}=${KEY}\n`);
     const sub = path.join(dir, 'examples', 'app');
     fs.mkdirSync(sub, { recursive: true });
-    expect(blockfrostProjectId(sub, {})).toEqual({ id: PROJECT_ID, from: path.join(dir, '.env.preprod') });
-    expect(blockfrostProjectId(sub, { BLOCKFROST_PROJECT_ID: ' envkey ' })).toEqual({ id: 'envkey', from: 'the environment' });
-    expect(blockfrostProjectId(repo(), {})).toBeNull();
-    expect(blockfrostProjectId(repo('OTHER=1\n'), {})).toBeNull();
+    expect(demeterKey(GRAPHQL, sub, {})).toEqual({ key: KEY, from: path.join(dir, '.env.preprod') });
+    expect(demeterKey(GRAPHQL, sub, { [GRAPHQL]: ' envkey ' })).toEqual({ key: 'envkey', from: 'the environment' });
+    expect(demeterKey(GRAPHQL, repo(), {})).toBeNull();
+    expect(demeterKey(GRAPHQL, repo('OTHER=1\n'), {})).toBeNull();
   });
 
   it("reads a standalone project's own env files, as scripts/deploy.ts does, and not a parent's", () => {
-    const dir = repo(`BLOCKFROST_PROJECT_ID=${PROJECT_ID}\n`);
+    const dir = repo(`${GRAPHQL}=${KEY}\n`);
     const app = path.join(dir, 'app');
     fs.mkdirSync(app);
     fs.writeFileSync(path.join(app, 'mnkit.json'), '{}');
-    expect(blockfrostProjectId(app, {})).toBeNull();
+    expect(demeterKey(GRAPHQL, app, {})).toBeNull();
 
-    fs.writeFileSync(path.join(app, '.env'), 'BLOCKFROST_PROJECT_ID=from-env\n');
-    expect(blockfrostProjectId(app, {})).toEqual({ id: 'from-env', from: path.join(app, '.env') });
-    fs.writeFileSync(path.join(app, '.env.preprod'), 'BLOCKFROST_PROJECT_ID=from-preprod\n');
-    fs.writeFileSync(path.join(app, '.env.preprod.local'), 'BLOCKFROST_PROJECT_ID=from-local\n');
-    expect(blockfrostProjectId(app, {})).toEqual({ id: 'from-local', from: path.join(app, '.env.preprod.local') });
+    fs.writeFileSync(path.join(app, '.env'), `${GRAPHQL}=from-env\n`);
+    expect(demeterKey(GRAPHQL, app, {})).toEqual({ key: 'from-env', from: path.join(app, '.env') });
+    fs.writeFileSync(path.join(app, '.env.preprod'), `${GRAPHQL}=from-preprod\n`);
+    fs.writeFileSync(path.join(app, '.env.preprod.local'), `${GRAPHQL}=from-local\n`);
+    expect(demeterKey(GRAPHQL, app, {})).toEqual({ key: 'from-local', from: path.join(app, '.env.preprod.local') });
   });
 
   it("checks the proof server named in the network's env file, unless the environment sets one", async () => {
@@ -170,10 +176,12 @@ describe('mnkit doctor --network', () => {
     expect(set.urls).not.toContain('http://remote-prover:6300/version');
   });
 
-  it('redacts project IDs in URLs', () => {
-    expect(redact(`https://x.io/api?project_id=${PROJECT_ID}&a=1 and wss://y.io?project_id=${PROJECT_ID}`)).toBe(
-      'https://x.io/api?project_id=<redacted>&a=1 and wss://y.io?project_id=<redacted>',
+  it('redacts Demeter keys in URLs and bare host names, and leaves key-free hosts alone', () => {
+    const host = 'midnight-preprod.midnight-rpc-m1.dmtr.host';
+    expect(redact(`https://${KEY}.${host}/ and ENOTFOUND ${KEY}.${host}`)).toBe(
+      `https://<redacted>.${host}/ and ENOTFOUND <redacted>.${host}`,
     );
+    expect(redact(`https://${host}/`)).toBe(`https://${host}/`);
   });
 
   it('refuses mainnet and unknown networks', async () => {

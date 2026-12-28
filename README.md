@@ -202,10 +202,18 @@ local devnet, see the next section.
 The examples also run against the public **preprod** and **preview** networks. A
 local proof server is still required; everything else is remote.
 
-Preprod is served through **Blockfrost**, so it also needs a Blockfrost project
-ID in `BLOCKFROST_PROJECT_ID`. Put it in the repo-root `.env.preprod` for the test
-suites; export it in your shell for `npm run wallets:new`, which doesn't read the
-file. Preview needs no key.
+Preprod is served through **[Demeter](https://demeter.run/docs/midnight)**, so it
+also needs two Demeter API keys: `DEMETER_MIDNIGHT_GRAPHQL_API_KEY` for the indexer
+and `DEMETER_MIDNIGHT_RPC_API_KEY` for the node. Put them in the repo-root
+`.env.preprod` for the test suites; export them in your shell for
+`npm run wallets:new`, which doesn't read the file. Preview needs no key.
+
+Known limits of preprod on Demeter:
+
+- Demeter caps an RPC message at 64 KiB. Some transactions in `token-transfers`
+  and `shielded-chips` are larger, so those suites fail on preprod.
+- Demeter meters every event it pushes. In our tests a brand-new wallet's first
+  sync used up the budget and never finished; wallets with saved state were fine.
 
 The examples' wallets are built with `@midnightntwrk/testkit-js`. Every example
 turns on the wallet SDK's `skipLedgerV8DustHistory`, so a new wallet's first
@@ -213,8 +221,9 @@ sync skips the Ledger 8 DUST history (on preprod about 6 minutes instead of
 about 70). After each sync, a wallet's state is saved to the gitignored
 `.wallet-state/` and the next run syncs only the gap (`MIDNIGHT_WALLET_STATE=off`
 turns this off). Each saved state records the indexer and a block on its chain,
-and it isn't restored after a network reset or onto another indexer: that wallet
-syncs from genesis again.
+and it isn't restored after a network reset or onto an indexer that numbers events
+differently: that wallet syncs from genesis again. (State saved on Blockfrost's
+preprod indexer does restore on Demeter's.)
 
 ```bash
 cd examples/hello-world && npm run proof:up   # local proof server on :6300
@@ -252,8 +261,7 @@ To run against a network that isn't built in, such as a private test network,
 copy `.env.custom.example` to `.env.custom` (gitignored). Fill in the network ID,
 the node and indexer URLs (HTTP and WebSocket), and four wallet seeds, then run
 `npm run test:custom`. The run stops with one error that lists any missing
-endpoint. The suites print any address that still needs funding. (`voting` has
-no `test:custom` script yet, so the root run skips it.)
+endpoint. The suites print any address that still needs funding.
 
 The same rule applies here: run one suite at a time.
 

@@ -21,7 +21,7 @@ DApp Connector API `4.1.0`, Node 22.
 - **A browser DApp on a static host.** The UI gets the indexer from Lace
   (`getConfiguration()`), delegates proving to the wallet
   (`dappConnectorProofProvider`), serves the circuit keys from its own origin,
-  and reads the leaderboard from Blockfrost without a wallet. It deploys to
+  and reads the leaderboard from Demeter without a wallet. It deploys to
   Vercel with no server code.
 
 ## Privacy: what is public and what isn't
@@ -95,4 +95,4 @@ cd ui && npm run build                    # the static site, in ui/dist
   `scripts/check-tutorial-code.mjs` checks the quotes are verbatim. Change the
   tutorial with the code.
 - The UI never reads a committed `.env` file (the repo ignores `.env.<network>`).
-  Its defaults are inline: network `preprod`, the Blockfrost Preprod indexer.
+  Its defaults are inline: network `preprod`, the Demeter Preprod indexer.

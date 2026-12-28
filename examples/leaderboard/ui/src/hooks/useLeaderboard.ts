@@ -22,11 +22,14 @@ import { ContractState, fromHex } from '@midnightntwrk/midnight-js-protocol/v9/c
 import { ledger } from '../../../contract/index';
 import { deriveState, type LeaderboardEntry } from '../../../api/index';
 
-// Blockfrost serves the Preprod indexer, and every request needs a Midnight
-// Preprod project ID. Vite builds the ID into the browser bundle, where anyone
-// who loads the page can read it, so use one you are prepared to treat as public.
-const BLOCKFROST_PROJECT_ID = import.meta.env.VITE_BLOCKFROST_PROJECT_ID ?? '';
-const INDEXER_URL = `${import.meta.env.VITE_INDEXER_URL ?? 'https://midnight-preprod.blockfrost.io/api/v0'}?project_id=${encodeURIComponent(BLOCKFROST_PROJECT_ID)}`;
+// Demeter serves the Preprod indexer, and every request needs an API key for its
+// Midnight GraphQL service, as the first label of the host. Vite builds the key
+// into the browser bundle, where anyone who loads the page can read it, so use
+// one you are prepared to treat as public.
+const DEMETER_API_KEY = import.meta.env.VITE_DEMETER_API_KEY ?? '';
+const INDEXER_URL =
+  import.meta.env.VITE_INDEXER_URL ??
+  `https://${DEMETER_API_KEY}.midnight-preprod.midnight-graphql-m1.dmtr.host/api/v4/graphql`;
 
 const CONTRACT_STATE_QUERY = `
   query ContractState($address: HexEncoded!) {
