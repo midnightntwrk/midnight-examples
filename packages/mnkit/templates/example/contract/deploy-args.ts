@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 // What `mnkit deploy` deploys: each contract's constructor arguments and
 // initial private state. This file is yours. `mnkit derive` fills the
 // @generated-stub regions from the compiled contract until you edit them.

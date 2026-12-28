@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 // The deploy records `scripts/deploy.ts` writes, one file per network
 // (deployments/<network>.json), and the types contract/deploy-args.ts uses to
 // say what to deploy. Commit deployments/preview.json and preprod.json: they

@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 // Returns the providers in an object which can be created for each user's individual tests
 import {
   createLedger9MidnightProvider,

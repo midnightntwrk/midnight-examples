@@ -50,9 +50,11 @@
 // engines follow the toolchain key by key, and your own changes stay (with a
 // note where the template changed the same entry). A runtime package listed
 // under an earlier name (RENAMED_PACKAGES) moves to its name now, and so do
-// imports of it in files upgrade otherwise leaves alone. Other than that, seed
-// files (the contracts, tests, README, SPEC and the UI's seeds) are never
-// touched.
+// imports of it in files upgrade otherwise leaves alone. A project from before
+// 0.2.1 also loses the Midnight Foundation license header that mnkit put on its
+// TypeScript files (oldHeader), in every code file that still starts with it.
+// Other than that, seed files (the contracts, tests, README, SPEC and the UI's
+// seeds) are never touched.
 // Then mnkit.json records the new hashes and toolchain, and npm install runs.
 
 import { spawnSync } from 'node:child_process';
@@ -72,6 +74,7 @@ import { NAME_RE, fail, toLf, withEolOf } from '../lib/template.mjs';
 import { PKG_ROOT, loadToolchain, mnkitVersion, pinFor } from '../lib/toolchain.mjs';
 import { listCompiled } from '../lib/contract-info.mjs';
 import { UI_CONFIG, isUiOwned, planUi } from '../lib/ui.mjs';
+import { olderThan } from './add-ui.mjs';
 import { packageSpecs } from './init.mjs';
 
 const posix = (p) => p.split(path.sep).join('/');
@@ -236,14 +239,38 @@ const OLD_NAME_RE = new RegExp(Object.keys(RENAMED_PACKAGES).map((n) => n.replac
 const CODE_RE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'managed']);
 
-/** POSIX paths of the code files under `dir` that import a runtime package by an earlier name. */
-function filesWithOldNames(dir, rel = '') {
+/** The first mnkit that leaves the Foundation license header out of a standalone project (issue 162). */
+const NO_HEADER_SINCE = '0.2.1';
+
+/** The header an earlier mnkit put at the top of project `name`'s TypeScript files. */
+const oldHeader = (name) => `// This file is part of example-${name}.
+// Copyright (C) Midnight Foundation
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// You may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+`;
+
+/** `content` without `header` and the blank line after it; as it is if it doesn't start with exactly that header. */
+function withoutHeader(content, header) {
+  const text = toLf(content);
+  return text.startsWith(header) ? withEolOf(text.slice(header.length).replace(/^\n/, ''), content) : content;
+}
+
+/** POSIX paths of the code files under `dir`, leaving out installed and generated ones. */
+function codeFiles(dir, rel = '') {
   return fs.readdirSync(path.join(dir, rel), { withFileTypes: true }).flatMap((e) => {
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (e.isDirectory()) return e.name.startsWith('.') || SKIP_DIRS.has(e.name) ? [] : filesWithOldNames(dir, r);
-    if (!e.isFile() || !CODE_RE.test(e.name)) return [];
-    OLD_NAME_RE.lastIndex = 0;
-    return OLD_NAME_RE.test(fs.readFileSync(path.join(dir, r), 'utf8')) ? [r] : [];
+    if (e.isDirectory()) return e.name.startsWith('.') || SKIP_DIRS.has(e.name) ? [] : codeFiles(dir, r);
+    return e.isFile() && CODE_RE.test(e.name) ? [r] : [];
   });
 }
 
@@ -262,7 +289,7 @@ function toolchainChanges(before = {}, after) {
 /**
  * What upgrading the project in `dir` would do, without doing it: `files`
  * ([{ rel, kind, content }] with kind update | add | restore | conflict |
- * unmerged | force | deleted | remove | orphan | seed | rename), `packages`
+ * unmerged | force | deleted | remove | orphan | seed | rename | header), `packages`
  * ([{ rel, content, changes, notes }]),
  * `toolchain` (changed pins) and the new mnkit.json content.
  */
@@ -275,6 +302,8 @@ export function planUpgrade(
   const manifest = readJson(manifestPath);
   if (manifest.template !== 'example') fail(`mnkit.json: unknown template '${manifest.template}'.`);
   if (typeof manifest.name !== 'string' || !NAME_RE.test(manifest.name)) fail(`mnkit.json: invalid project name '${manifest.name}'.`);
+  /** The header to take off this project's files, if the mnkit that made or last upgraded it wrote one. */
+  const header = olderThan(manifest.mnkit ?? '0.0.0', NO_HEADER_SINCE) ? oldHeader(manifest.name) : null;
   const recorded = manifest.files ?? {};
   const conflicts = manifest.conflicts ?? {};
   for (const rel of [...Object.keys(recorded), ...Object.keys(conflicts)]) projectPath(dir, rel);
@@ -361,6 +390,8 @@ export function planUpgrade(
     const theirs = fileHash(disk);
     if (base === theirs) push({ rel, kind: 'update', content });
     else if (base === ours) continue; // only you changed it
+    // The template lost only its header: your edits stay, and the header goes below.
+    else if (header && [header, `${header}\n`].some((h) => fileHash(h + content) === base)) continue;
     else if (force) push({ rel, kind: 'force', content });
     else {
       push({ rel, kind: 'conflict', content });
@@ -385,12 +416,18 @@ export function planUpgrade(
     const seed = rendered.find((f) => posix(f.rel) === rel);
     if (seed && !fs.existsSync(path.join(dir, ...rel.split('/')))) files.push({ rel, kind: 'seed', content: seed.content });
   }
-  // Imports of a renamed runtime package, in files nothing above rewrites.
-  const written = new Set(files.filter((f) => f.content !== undefined && f.kind !== 'conflict' && f.kind !== 'unmerged').map((f) => f.rel));
-  for (const rel of filesWithOldNames(dir)) {
-    if (written.has(rel)) continue;
+  // Imports of a renamed runtime package, and the old license header, in files nothing above rewrites.
+  const handled = new Set(
+    files.filter((f) => f.kind === 'remove' || (f.content !== undefined && f.kind !== 'conflict' && f.kind !== 'unmerged')).map((f) => f.rel),
+  );
+  for (const rel of codeFiles(dir)) {
+    if (handled.has(rel)) continue;
     const disk = fs.readFileSync(path.join(dir, ...rel.split('/')), 'utf8');
-    files.push({ rel, kind: 'rename', content: disk.replace(OLD_NAME_RE, (n) => RENAMED_PACKAGES[n]) });
+    const renamed = disk.replace(OLD_NAME_RE, (n) => RENAMED_PACKAGES[n]);
+    const content = header ? withoutHeader(renamed, header) : renamed;
+    // A file with both gets both lines in the report, and the same content twice.
+    if (renamed !== disk) files.push({ rel, kind: 'rename', content });
+    if (content !== renamed) files.push({ rel, kind: 'header', content });
   }
   files.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
 
@@ -460,6 +497,7 @@ const LABELS = {
   remove: 'removed (no longer in the template)',
   orphan: 'no longer in the template, but you edited it: left in place',
   rename: 'imports of @midnight-ntwrk/mnkit-* renamed to @midnightntwrk/mnkit-*',
+  header: 'Midnight Foundation license header removed (an earlier mnkit put it there by mistake)',
 };
 
 /** `mnkit upgrade`: returns the exit code. */
