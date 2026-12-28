@@ -21,8 +21,8 @@
   },
   "images": {
     "midnightntwrk/proof-server": "9.0.2",
-    "midnightntwrk/indexer-standalone": "4.4.101",
-    "midnightntwrk/midnight-node": "2.1.101"
+    "midnightntwrk/indexer-standalone": "4.4.200",
+    "midnightntwrk/midnight-node": "2.1.300"
   },
   "networks": {
     "local": {

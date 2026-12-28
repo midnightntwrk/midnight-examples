@@ -97,8 +97,8 @@ midnight-docs PR (see [`docs/compatibility-matrix.md`](docs/compatibility-matrix
 | Compact CLI (`compact`) | `0.5.3` |
 | `@midnightntwrk/dapp-connector-api` | `4.1.0` |
 | proof server image | `9.0.2` |
-| node image (local devnet) | `2.1.101` |
-| indexer image (local devnet) | `4.4.101` |
+| node image (local devnet) | `2.1.300` |
+| indexer image (local devnet) | `4.4.200` |
 
 `npm run toolchain:check` compares this table's compiler, language, SDK,
 runtime, DApp connector, Node, npm, Vitest and Vite rows with `toolchain.json`, and the image pins with every
