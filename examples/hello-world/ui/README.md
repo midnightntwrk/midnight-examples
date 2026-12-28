@@ -15,7 +15,7 @@ file is the browser counterpart of a piece of the Node test harness in
 | `hello-world-api.ts` | `test/hw.test.ts` | `deployContract` / `findDeployedContract` / `callTx.storeMessage`, plus a live `message$` stream |
 
 It is the reference output of `npm run new:ui` (Vite, React 19, Tailwind v4,
-shadcn), pinned to this repo's toolchain: `midnight-js-*` 6.0.0 (Ledger 9),
+shadcn), pinned to this repo's toolchain: `midnight-js-*` 7.0.0-rc.1 (Ledger 9),
 `dapp-connector-api` 4.1.0, and Vite 6.4.6, which matches the hoisted root Vite
 (see the root `AGENTS.md`). Everything except `hello-world-api.ts`,
 `components/hello-world-panel.tsx`, `__tests__/message.test.ts` and this README

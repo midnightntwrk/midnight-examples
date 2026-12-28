@@ -41,7 +41,18 @@
     "test:custom": "npm run test:custom --workspaces --if-present"
   },
   "devDependencies": {
-    "@midnight-ntwrk/compact-runtime": "0.22.0",
+    "@midnightntwrk/compact-runtime-v1": "0.23.0",
+    "@midnightntwrk/midnight-js-contracts": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-dapp-connector-proof-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-fetch-zk-config-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-http-client-proof-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-indexer-public-data-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-level-private-state-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-node-zk-config-provider": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-protocol": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-types": "7.0.0-rc.1",
+    "@midnightntwrk/midnight-js-utils": "7.0.0-rc.1",
+    "@midnightntwrk/testkit-js": "7.0.0-rc.1",
     "bn.js": "5.2.5",
     "vite": "6.4.6",
     "vitest": "^5.1.2"
