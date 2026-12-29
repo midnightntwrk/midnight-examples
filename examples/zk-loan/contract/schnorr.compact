@@ -13,11 +13,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Schnorr signature verification polyfill for the Jubjub curve.
+// Schnorr signature verification for the Jubjub curve.
 //
 // Ported from midnightntwrk/example-zkloan (contract/src/schnorr.compact).
-// Temporary: to be replaced by a standard-library Schnorr verifier once one
-// ships in a Compact compiler release.
+// The standard library has its own verifier, jubjubSchnorrVerify, since
+// toolchain 0.34.0. It reduces the challenge mod the Jubjub order instead of
+// truncating it to 248 bits, so the two signature formats aren't interchangeable.
 //
 // This file is a MODULE, not a contract: it has no pragma/ledger of its own and
 // is pulled into zk-loan.compact with `import "schnorr" prefix Schnorr_;`.
