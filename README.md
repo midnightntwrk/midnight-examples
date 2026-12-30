@@ -155,6 +155,9 @@ npm run test:local  # run the suite against it
 npm run env:down    # stop the network and delete its chain
 ```
 
+`shielded-chips` has a second, longer suite that CI doesn't run:
+`npm run test:full`, in place of `npm run test:local`.
+
 For every example, run the same four steps in each one, one at a time:
 
 ```bash
