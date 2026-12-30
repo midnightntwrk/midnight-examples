@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Fixes for `mnkit` and its runtime packages. Update mnkit in your project and upgrade it: `npm install --save-dev mnkit@latest && npx mnkit upgrade`. `npm update` alone brings the funding fix, but not the rest.
 
-Preprod still goes through Blockfrost in this version, and Blockfrost closes its Midnight Preprod service on 30 December 2026. From then on `test:preprod`, `deploy:preprod` and `doctor:preprod` don't work until a later mnkit release moves preprod to another provider ([issue 175](https://github.com/midnightntwrk/midnight-examples/issues/175)). Local and Preview are not affected.
+Preprod still goes through Blockfrost in this version, and Blockfrost stops its Midnight services on 31 January 2027. From then on `test:preprod`, `deploy:preprod` and `doctor:preprod` don't work until a later mnkit release moves preprod to another provider ([issue 175](https://github.com/midnightntwrk/midnight-examples/issues/175)). Local and Preview are not affected.
 
 ### Changed
 
