@@ -45,6 +45,9 @@ import {
 } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import { createShieldedCoinInfo, rawTokenType, Transaction, ZswapOutput } from '@midnightntwrk/midnight-js-protocol/v9';
 import type { LedgerTransaction } from '@midnightntwrk/midnight-js-types';
+import { contractCoinIndex } from '../../../../experimental/umbradb/contract-coins.js';
+import { retryingFetch } from '../../../../experimental/umbradb/fetch.js';
+import { umbradbUrl } from '../../../../experimental/umbradb/wallet.js';
 
 /** A coin as a circuit takes it: Compact's `ShieldedCoinInfo`. */
 export type ShieldedCoinArg = { nonce: Uint8Array; color: Uint8Array; value: bigint };
@@ -168,6 +171,8 @@ export async function contractCoinMtIndex(
   const ledgerTx = Transaction.deserialize('signature', 'proof', 'binding', tx.tx.serialize());
   const position = (ledgerTx.guaranteedOffer?.outputs ?? []).findIndex((o) => o.commitment === expected);
   if (position < 0) throw new Error(`Transaction ${tx.txId} has no output for that coin to ${contractAddress}`);
+  const umbra = umbradbUrl();
+  if (umbra) return contractCoinIndex({ url: umbra, fetch: retryingFetch }, contractAddress, expected);
   const query = `query ($id: HexEncoded!) { transactions(offset: { identifier: $id }) {
     ... on RegularTransaction { zswapStartIndex } } }`;
   const res = await fetch(indexerUri, {

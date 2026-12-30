@@ -42,6 +42,7 @@
   },
   "devDependencies": {
     "@midnight-ntwrk/compact-runtime": "0.22.0",
+    "@midnightntwrk/wallet-sdk-umbradb-sync": "https://github.com/midnight-experiments/midnight-wallet/releases/download/umbradb-sync-0.0.2/midnightntwrk-wallet-sdk-umbradb-sync-0.0.2.tgz",
     "bn.js": "5.2.5",
     "vite": "6.4.6",
     "vitest": "^5.1.2"

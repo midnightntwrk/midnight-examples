@@ -13,7 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
 import { WebSocket } from 'ws';
 import {
   deployContract,
@@ -22,14 +22,18 @@ import {
 } from '@midnightntwrk/midnight-js-contracts';
 import {
   type ContractAddress,
+  decodeShieldedCoinInfo,
   encodeUserAddress,
   encodeCoinPublicKey,
+  encodeRawTokenType,
 } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { rawTokenType, ZswapOutput } from '@midnightntwrk/midnight-js-protocol/v9';
 import { SucceedEntirely } from '@midnightntwrk/midnight-js-types';
 import { type EnvironmentConfiguration } from '@midnightntwrk/testkit-js';
 import { firstValueFrom } from 'rxjs';
 import pino from 'pino';
 
+import { contractCoinIndex } from '../../../../experimental/umbradb/contract-coins.js';
 import { getConfig } from '../config.js';
 import {
   MidnightWalletProvider,
@@ -155,6 +159,12 @@ describe(`Token Transfers Contract (${network})`, () => {
 
     providers = buildProviders(wallet, zkConfigPath, config);
     logger.info(`Providers initialized on '${network}'. Ready to test!`);
+  });
+
+  // UmbraDB diagnosis only: DUST change and new coins show up some seconds after the call that made them.
+  beforeEach(async () => {
+    const settleMs = Number(process.env['MIDNIGHT_UMBRADB_SETTLE_MS'] ?? 0);
+    if (process.env['MIDNIGHT_UMBRADB_URL'] && settleMs > 0) await new Promise((resolve) => setTimeout(resolve, settleMs));
   });
 
   afterAll(async () => {
@@ -373,4 +383,27 @@ describe(`Token Transfers Contract (${network})`, () => {
   // beyond this single-wallet harness; mintAndSendShielded already covers
   // sendImmediateShielded, the same send for a coin minted in that call.
   it.skip('sendShieldedToUser (requires a contract-held qualified shielded coin)', () => {});
+
+  // UmbraDB only: it lists a contract's coins with their tree index, so the coin mintShieldedToSelf made can be spent.
+  // The first call leaves change in the contract, and the second spends that change.
+  it.runIf(process.env['MIDNIGHT_UMBRADB_URL'])('sendShieldedToUser spends a coin the contract holds, then its change', async () => {
+    const color = encodeRawTokenType(rawTokenType(new Uint8Array(32).fill(7), contractAddress));
+    let coin: { nonce: Uint8Array; color: Uint8Array; value: bigint } = { nonce: new Uint8Array(32).fill(9), color, value: 250n };
+    for (const [value, left] of [[100n, 150n], [150n, 0n]] as const) {
+      const { commitment } = ZswapOutput.newContractOwned(decodeShieldedCoinInfo(coin), 0, contractAddress);
+      const mt_index = await contractCoinIndex({ url: process.env['MIDNIGHT_UMBRADB_URL']! }, contractAddress, commitment);
+      const res = await submitCallTx(providers, {
+        compiledContract: CompiledTokenTransfersContract,
+        contractAddress,
+        privateStateId: PRIVATE_STATE_ID,
+        circuitId: 'sendShieldedToUser',
+        args: [{ ...coin, mt_index }, aliceCoinPublicKey(), value],
+      });
+      expect(res.public.status).toEqual(SucceedEntirely);
+      expect(res.private.result.sent.value).toEqual(value);
+      expect(res.private.result.change.is_some).toEqual(left > 0n);
+      logger.info(`Contract spent its coin at index ${mt_index}: sent ${value}, change ${left}`);
+      if (left > 0n) coin = res.private.result.change.value;
+    }
+  });
 });

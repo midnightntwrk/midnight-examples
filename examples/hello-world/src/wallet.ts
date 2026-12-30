@@ -32,6 +32,7 @@ import {
 } from '@midnightntwrk/wallet-sdk';
 import type { Logger } from 'pino';
 import * as Rx from 'rxjs';
+import { buildUmbraFacade, umbradbUrl, umbraLatestBlockTime } from '../../../experimental/umbradb/wallet.js';
 
 export { MidnightWalletProvider };
 
@@ -196,6 +197,12 @@ async function buildProvider(
   builder: FluentWalletBuilder,
 ): Promise<MidnightWalletProvider> {
   skipLedgerV8DustHistory(builder);
+  const umbra = umbradbUrl();
+  if (umbra) {
+    // UmbraDB keeps its own saved-state format, so .wallet-state is not read or written.
+    const built = await buildUmbraFacade(umbra, env, builder);
+    return MidnightWalletProvider.withWallet(logger, env, built.wallet, built.seeds, built.keystore);
+  }
   const { wallet: fresh, seeds, keystore } = await builder.buildWithoutStarting();
   const file = stateFileFor(env.networkId, seeds.masterSeed);
   let wallet = fresh;
@@ -329,6 +336,8 @@ const hasNight = (s: FacadeState) => (s.unshielded.balances[unshieldedToken().ra
 
 /** The indexer's latest block time, or undefined while it can't be read. */
 async function latestBlockTime(indexerHttpUrl: string, timeoutMs: number): Promise<Date | undefined> {
+  const umbra = umbradbUrl();
+  if (umbra) return umbraLatestBlockTime(umbra, timeoutMs);
   try {
     const res = await fetch(indexerHttpUrl, {
       method: 'POST',

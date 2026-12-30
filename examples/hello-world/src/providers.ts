@@ -6,6 +6,9 @@ import { NodeZkConfigProvider } from '@midnightntwrk/midnight-js-node-zk-config-
 import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
 import { type MidnightWalletProvider } from './wallet.js';
 import { type NetworkConfig } from './config.js';
+import { retryingFetch } from '../../../experimental/umbradb/fetch.js';
+import { umbradbPublicDataProvider } from '../../../experimental/umbradb/provider/index.js';
+import { umbradbUrl } from '../../../experimental/umbradb/wallet.js';
 
 export type HelloWorldCircuits = 'storeMessage';
 
@@ -21,6 +24,8 @@ export function buildProviders(
     config: NetworkConfig,
 ): HelloWorldProviders {
     const zkConfigProvider = new NodeZkConfigProvider<HelloWorldCircuits>(zkConfigPath);
+    const url = umbradbUrl();
+    const umbra = url ? umbradbPublicDataProvider({ url, fetch: retryingFetch }) : undefined;
 
     return {
         privateStateProvider: levelPrivateStateProvider({
@@ -28,17 +33,14 @@ export function buildProviders(
             privateStoragePasswordProvider: () => 'Hello-World-Test-Password',
             accountId: wallet.getCoinPublicKey(),
         }),
-        publicDataProvider: indexerPublicDataProvider(
-            config.indexer,
-            config.indexerWS,
-        ),
+        publicDataProvider: umbra ?? indexerPublicDataProvider(config.indexer, config.indexerWS),
         zkConfigProvider,
         proofProvider: httpClientProofProvider(
             config.proofServer,
             zkConfigProvider,
         ),
         walletProvider: wallet,
-        midnightProvider: wallet,
+        midnightProvider: umbra ? umbra.keepSubmissions(wallet) : wallet,
         config: { networkId: config.networkId, ttlSeconds: TX_TTL_SECONDS },
     };
 }
