@@ -71,7 +71,7 @@ jobs:
     name: ${{ matrix.example }}
     if: github.repository == 'midnightntwrk/midnight-examples'
     runs-on: ubuntu-latest
-    # The slowest suite (shielded-chips) takes about 20 minutes; the rest under 10.
+    # Every suite takes under 10 minutes (shielded-chips runs its short one).
     timeout-minutes: 45
     needs: changes
     permissions:

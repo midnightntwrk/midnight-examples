@@ -38,7 +38,7 @@ export default defineConfig({
     // a local devnet's beforeAll.
     hookTimeout: isRemote ? 150 * 60_000 : 15 * 60_000,
     include: ['src/**/*.test.ts'],
-    // roulette.test.ts and privacy.test.ts share the same Alice/Bob wallets.
+    // Every test file here uses the same Alice/Bob wallets.
     // Vitest runs test files in parallel by default, and concurrent spends of
     // the same UTXOs produce nondeterministic balancing failures.
     fileParallelism: false,

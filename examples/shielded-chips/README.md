@@ -53,8 +53,9 @@ src/
   config.ts            # network endpoints (local / preview / preprod)
   providers.ts         # wallet + proof server + indexer + ZK config per contract
   wallet.ts            # MidnightWalletProvider, splitShieldedCoin, sync helper
-  test/roulette.test.ts # the full round, three wallets
-  test/privacy.test.ts  # one round, then asserts no secret reached public state
+  test/shielded-chips.test.ts # short suite: each shielded-token operation once (the default)
+  test/roulette.test.ts       # full suite: the whole round, three wallets
+  test/privacy.test.ts        # full suite: one round, then asserts no secret reached public state
 ```
 
 ## Set up
@@ -83,7 +84,19 @@ npm run env:up
 
 ```bash
 npm run wait:dust     # wait until the dev wallet has spendable DUST for fees
-npm run test:local
+npm run test:local    # the short suite, about 4 minutes
+```
+
+This runs `src/test/shielded-chips.test.ts`, which is also what CI runs. It does
+each shielded-token operation once: mint, receive, merge and send, and both
+burns. It leaves out the losing player's path, `forfeit` and `houseClaimMatch`,
+most rejected calls, and the claim-by-claim privacy checks.
+
+The full suite covers those. CI doesn't run it, so run it yourself after changing
+a contract, a witness or the toolchain:
+
+```bash
+npm run test:full     # roulette.test.ts, then privacy.test.ts: about 9 minutes
 ```
 
 Tear the network down when finished:
@@ -92,14 +105,14 @@ Tear the network down when finished:
 npm run env:down
 ```
 
-Proof generation dominates the runtime, so expect several minutes of wall
-clock. Set `LOG_LEVEL=debug` for verbose wallet-sync output.
+Proof generation dominates the runtime. Set `LOG_LEVEL=debug` for verbose wallet-sync output.
 
 To run against **preprod** or **preview** instead, start a local proof server
 (`npm run proof:up`), then from the repo root run `npm run wallets:new`, fund the
-printed addresses at the faucet, and run `npm run test:preprod`. This suite uses
-the shared Alice, Bob, and Charlie wallets. A new wallet's first sync skips the
-Ledger 8 DUST history, about 6 minutes on preprod.
+printed addresses at the faucet, and run `npm run test:preprod`. The short suite
+uses the shared Alice and Bob wallets; the full suite
+(`MIDNIGHT_NETWORK=preprod npm run test:full`) also uses Charlie. A new wallet's
+first sync skips the Ledger 8 DUST history, about 6 minutes on preprod.
 
 ## How a round plays out
 
