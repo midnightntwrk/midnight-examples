@@ -2,11 +2,11 @@
 
 We welcome your contributions to the Midnight network! By contributing, you'll play a vital role in shaping the future of a blockchain focused on data privacy.
 
-## Contributor License Agreement
+## Developer Certificate of Origin
 
-Like many other open source projects, we ask contributors to sign a contributor
-License Agreement before accepting contributions. We use CLA assistant (https://github.com/cla-assistant/cla-assistant) to streamline the CLA
-signing process, enabling contributors to sign our CLAs directly within a GitHub pull request.
+By signing off each commit, you certify that you have the right to submit the change under the project's license. Read the [Developer Certificate of Origin](https://developercertificate.org/) before signing off.
+
+Use `git commit -s` to add a `Signed-off-by` trailer with your name and email. If you forget and haven't pushed yet, run `git commit --amend --signoff`. If you've already pushed, don't amend the commit. Add a remediation commit instead, using the text in the DCO check's details.
 
 ## Getting Started
 
