@@ -27,6 +27,9 @@ import { NodeZkConfigProvider } from '@midnightntwrk/midnight-js-node-zk-config-
 import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
 import { type MidnightWalletProvider } from './wallet.js';
 import { type NetworkConfig } from './config.js';
+import { retryingFetch } from '../../../experimental/umbradb/fetch.js';
+import { umbradbPublicDataProvider } from '../../../experimental/umbradb/provider/index.js';
+import { umbradbUrl } from '../../../experimental/umbradb/wallet.js';
 
 export type BattleshipCircuits = 'acceptGame' | 'player1Shoot' | 'checkBoard1' | 'player2Shoot' | 'checkBoard2';
 
@@ -42,6 +45,8 @@ export function buildProviders(
     config: NetworkConfig,
 ): BattleshipProviders {
     const zkConfigProvider = new NodeZkConfigProvider<BattleshipCircuits>(zkConfigPath);
+    const url = umbradbUrl();
+    const umbra = url ? umbradbPublicDataProvider({ url, fetch: retryingFetch }) : undefined;
     return {
         privateStateProvider: levelPrivateStateProvider({
             privateStateStoreName: `battleship-${Date.now()}`,
@@ -49,10 +54,7 @@ export function buildProviders(
             privateStoragePasswordProvider: () => 'Battleship-Test-Password',
             accountId: wallet.getCoinPublicKey(),
         }),
-        publicDataProvider: indexerPublicDataProvider(
-            config.indexer,
-            config.indexerWS,
-        ),
+        publicDataProvider: umbra ?? indexerPublicDataProvider(config.indexer, config.indexerWS),
         zkConfigProvider,
         proofProvider: httpClientProofProvider(
             config.proofServer,
@@ -61,7 +63,7 @@ export function buildProviders(
         // Midnight.js 5 providers are tagged with the ledger eras they serve. The
         // wallet is ledger 9 only; these lift it into the tagged interfaces.
         walletProvider: createLedger9WalletProvider(wallet),
-        midnightProvider: createLedger9MidnightProvider((tx) => wallet.submitTx(tx)),
+        midnightProvider: umbra ? umbra.keepSubmissions(createLedger9MidnightProvider((tx) => wallet.submitTx(tx))) : createLedger9MidnightProvider((tx) => wallet.submitTx(tx)),
         config: { networkId: config.networkId, ttlSeconds: TX_TTL_SECONDS },
     };
 }

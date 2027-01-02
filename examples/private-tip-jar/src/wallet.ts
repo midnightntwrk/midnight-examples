@@ -61,6 +61,7 @@ import {
 } from '@midnightntwrk/testkit-js';
 import * as Rx from 'rxjs';
 import type { Logger } from 'pino';
+import { buildUmbraFacade, umbradbUrl, umbraLatestBlockTime } from '../../../experimental/umbradb/wallet.js';
 
 // A proven, not yet bound ledger 9 transaction: what a contract call or deploy
 // hands the wallet to balance.
@@ -249,9 +250,13 @@ export class MidnightWalletProvider implements Ledger9WalletProvider {
 
     skipLedgerV8DustHistory(builder);
 
-    const built = await builder.buildWithoutStarting();
+    const umbra = umbradbUrl();
+    const built = umbra ? await buildUmbraFacade(umbra, env, builder) : await builder.buildWithoutStarting();
     const { seeds, keystore } = built;
-    const wallet = await restoreSavedState(logger, env, builder, dustOptions, built.wallet, seeds.masterSeed);
+    // UmbraDB keeps its own saved-state format, so .wallet-state is not read or written.
+    const wallet = umbra
+      ? built.wallet
+      : await restoreSavedState(logger, env, builder, dustOptions, built.wallet, seeds.masterSeed);
 
     logger.info(
       `Wallet built from ${secret.kind}; address ${String(keystore.getBech32Address())}`,
@@ -272,11 +277,18 @@ function isProgressStrictlyComplete(progress: unknown): boolean {
   return (candidate.isStrictlyComplete as () => boolean)();
 }
 
+/** Wallets that synced once: a first sync has no late coin to wait for. */
+const syncedOnce = new WeakSet<WalletFacade>();
+
 export async function syncWallet(
   logger: Logger,
   wallet: WalletFacade,
   timeout = 300_000,
 ): Promise<FacadeState> {
+  // UmbraDB diagnosis only: a new coin shows up 17-24 s after the wallet says synced.
+  const settleMs = Number(process.env['MIDNIGHT_UMBRADB_SETTLE_MS'] ?? 0);
+  if (umbradbUrl() && settleMs > 0 && syncedOnce.has(wallet)) await new Promise((resolve) => setTimeout(resolve, settleMs));
+  syncedOnce.add(wallet);
   logger.info('Syncing wallet...');
   let emissionCount = 0;
   const state = await Rx.firstValueFrom(
@@ -596,6 +608,8 @@ const hasNight = (s: FacadeState) => (s.unshielded.balances[unshieldedToken().ra
 
 /** The indexer's latest block time, or undefined while it can't be read. */
 async function latestBlockTime(indexerHttpUrl: string, timeoutMs: number): Promise<Date | undefined> {
+  const umbra = umbradbUrl();
+  if (umbra) return umbraLatestBlockTime(umbra, timeoutMs);
   try {
     const res = await fetch(indexerHttpUrl, {
       method: 'POST',

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { WebSocket } from 'ws';
 import {
   deployContract,
+  findDeployedContract,
   submitCallTx,
   type DeployedContract,
 } from '@midnightntwrk/midnight-js-contracts';
@@ -169,5 +170,17 @@ describe(`Hello World Contract (${network})`, () => {
 
     const state = await queryLedger(providers);
     expect(state.message).toEqual(message);
+  });
+
+  // UmbraDB run only: a fresh provider did not submit the deploy, so its record
+  // of it has no `tx`, which stock Midnight.js 6.0.0 is expected to refuse.
+  it.runIf(process.env['MIDNIGHT_UMBRADB_URL'])('Joins the contract from a fresh provider', async () => {
+    const found = await findDeployedContract(buildProviders(wallet, zkConfigPath, config), {
+      compiledContract: CompiledHelloWorldContract,
+      contractAddress,
+      privateStateId: 'JoinProbeState',
+      initialPrivateState: {},
+    });
+    expect(found.deployTxData.public.contractAddress).toEqual(contractAddress);
   });
 });

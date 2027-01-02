@@ -27,6 +27,10 @@ import { NodeZkConfigProvider } from '@midnightntwrk/midnight-js-node-zk-config-
 import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
 import { type MidnightWalletProvider } from './wallet.js';
 import { type NetworkConfig } from './config.js';
+import { contractCoinStates } from '../../../experimental/umbradb/contract-coins.js';
+import { retryingFetch } from '../../../experimental/umbradb/fetch.js';
+import { umbradbPublicDataProvider } from '../../../experimental/umbradb/provider/index.js';
+import { umbradbUrl } from '../../../experimental/umbradb/wallet.js';
 import { type ImpureCircuits } from '../contract/index.js';
 
 // The set of callable circuit ids, derived from the compiled contract's
@@ -51,6 +55,8 @@ export function buildProviders(
   config: NetworkConfig,
 ): PrivateTipJarProviders {
   const zkConfigProvider = new NodeZkConfigProvider<PrivateTipJarCircuits>(zkConfigPath);
+  const url = umbradbUrl();
+  const umbra = url ? umbradbPublicDataProvider({ url, fetch: retryingFetch, zswapChainState: contractCoinStates({ url, fetch: retryingFetch }) }) : undefined;
   return {
     privateStateProvider: levelPrivateStateProvider({
       privateStateStoreName: `private-tip-jar-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -58,10 +64,7 @@ export function buildProviders(
       privateStoragePasswordProvider: () => 'PrivateTipJar-Test-Password',
       accountId: wallet.getCoinPublicKey(),
     }),
-    publicDataProvider: indexerPublicDataProvider(
-      config.indexer,
-      config.indexerWS,
-    ),
+    publicDataProvider: umbra ?? indexerPublicDataProvider(config.indexer, config.indexerWS),
     zkConfigProvider,
     proofProvider: httpClientProofProvider(
       config.proofServer,
@@ -70,7 +73,7 @@ export function buildProviders(
     // Midnight.js 5 providers are tagged with the ledger eras they serve. The
     // wallet is ledger 9 only; these lift it into the tagged interfaces.
     walletProvider: createLedger9WalletProvider(wallet),
-    midnightProvider: createLedger9MidnightProvider((tx) => wallet.submitTx(tx)),
+    midnightProvider: umbra ? umbra.keepSubmissions(createLedger9MidnightProvider((tx) => wallet.submitTx(tx))) : createLedger9MidnightProvider((tx) => wallet.submitTx(tx)),
     config: { networkId: config.networkId, ttlSeconds: TX_TTL_SECONDS },
   };
 }
