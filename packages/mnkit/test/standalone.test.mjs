@@ -74,6 +74,16 @@ describe('renderExample in standalone mode', () => {
     }
   });
 
+  it("puts no Midnight Foundation license header on the developer's files (issue 162)", () => {
+    for (const { rel, content } of standalone({ witnesses: true })) {
+      expect(content, rel).not.toMatch(/Midnight Foundation|SPDX-License-Identifier|This file is part of/);
+      expect(content, rel).not.toMatch(/^\n/);
+    }
+    // Foundation code in the monorepo keeps it.
+    const mono = renderExample(TEMPLATE_DIR, { name: 'my-app', witnesses: true, tc }).filter((f) => f.rel.endsWith('.ts') && f.rel !== 'vitest.config.ts');
+    for (const { rel, content } of mono) expect(content, rel).toMatch(/^\/\/ This file is part of example-my-app\.\n\/\/ Copyright \(C\) Midnight Foundation\n/);
+  });
+
   it('swaps in the standalone-only files', () => {
     const files = byRel(standalone());
     expect(Object.keys(files)).toEqual(expect.arrayContaining(['.gitignore', 'tsconfig.json', 'mnkit.json']));

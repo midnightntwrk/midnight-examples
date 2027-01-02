@@ -219,6 +219,11 @@ if [ -z "$UPGRADE_FROM" ]; then
   rm -rf bare
   init_mnkit bare
   cd "$WORK/bare"
+  # The developer's code, so no Midnight Foundation license header (issue 162).
+  if grep -rl --exclude-dir=node_modules 'Midnight Foundation' .; then
+    echo "✖ init put a Midnight Foundation license header on the files above" >&2
+    exit 1
+  fi
   npm run compile:fast
   npx mnkit derive
   npm run typecheck

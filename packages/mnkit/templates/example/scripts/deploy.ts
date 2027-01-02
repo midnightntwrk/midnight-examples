@@ -1,3 +1,4 @@
+// @if monorepo
 // This file is part of example-__name__.
 // Copyright (C) Midnight Foundation
 // SPDX-License-Identifier: Apache-2.0
@@ -13,6 +14,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// @endif
 // Deploys one contract to the network in MIDNIGHT_NETWORK (local, preview or
 // preprod), without the UI or the test suite:
 //

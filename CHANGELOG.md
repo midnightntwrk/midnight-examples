@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `examples/shielded-chips`: `npm test`, `npm run test:local` and CI run a new short suite, `src/test/shielded-chips.test.ts`, that does each shielded-token operation once (about 4 minutes locally instead of 9). The existing `roulette.test.ts` and `privacy.test.ts` are the full suite, `npm run test:full`, which CI doesn't run.
+- The local devnet (`compose.yml`) in every example and in the mnkit template runs node 2.1.300 and indexer 4.4.200 (from 2.1.101 and 4.4.101). Node 2.1.300 is the release Mainnet and Preprod run; it needs indexer 4.4.200 or later. The proof server stays on 9.0.2. If you have a devnet running, recreate it: `npm run env:down`, then `npm run env:up`.
 - Compact compiler 0.37.0 (language 0.29, Compact runtime 0.22.0), Midnight.js and testkit-js 6.0.0, and `dapp-connector-api` 4.1.0 for the examples, their UIs, mnkit and its templates, and the `mnkit-*` runtime packages, so there is one set of pins in `toolchain.json` again. Midnight.js 6 is published only under `@midnightntwrk`, so Midnight.js, testkit-js and `dapp-connector-api` move to that scope; `@midnight-ntwrk/compact-runtime` keeps the old scope, the import compactc 0.37 emits. Every contract is recompiled: Midnight.js 6 refuses runtime-0.21 artefacts, and a recompile can change verifier keys. Vitest's baseline moves to 5.1.2.
 - Toolchain moved to the Release 1 1.1-patch: Compact compiler 0.36.1 (language 0.28, Compact runtime 0.21.0), Midnight.js and testkit-js 5.0.1, wallet SDK 2.0.1, `wallet-sdk-address-format` 4.0.1, proof server 9.0.2, and overrides `ledger-v9` 1.0.2, `onchain-runtime-v4` 4.0.2 and `zkir-v3` 3.2.1. The patch fixes contract calls that write a held shielded coin back (`Custom error: 104`, [midnight-ledger issue 839](https://github.com/midnightntwrk/midnight-ledger/issues/839)) and calls paid with a single DUST spend (`OutsideTimeToDismiss`, [midnight-ledger issue 838](https://github.com/midnightntwrk/midnight-ledger/issues/838)). No contract source changes; recompiling with 0.36.1 leaves the generated keys valid. `experimental/q2-ledger9` moves to the same stack.
 - `examples/token-transfers` uses `nativeToken()` for NIGHT and `sendImmediateShielded` to send a coin minted in the same call, in place of `default<Bytes<32>>` and a hand-built `QualifiedShieldedCoinInfo`. The circuits compile the same, so the prover and verifier keys don't change.
@@ -25,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The examples' `src/wallet.ts` counts only NIGHT when it checks that a wallet is funded on a remote network. Before, any unshielded token passed, so a wallet with another token and no NIGHT got no faucet prompt, and then failed or waited for DUST until it timed out ([issue 184](https://github.com/midnightntwrk/midnight-examples/issues/184)).
 - `examples/silent-auction` enforces its reserve price. `claimWin` now needs the reserve to be revealed and the highest bid to meet it; before, the high bidder could claim below the reserve. `revealWin` moves to a new `REVEALED` state, so it runs once, and returns the NFT along with the deposit when the auction doesn't sell. The `revealWin` and `claimWin` circuits change, so their prover and verifier keys change: redeploy rather than pointing new code at an existing contract ([issue 165](https://github.com/midnightntwrk/midnight-examples/issues/165)).
 - `examples/leaderboard`: the UI's "✓ yours" tags are kept per contract, so an entry proven on one leaderboard no longer shows as yours on the next one you join or deploy. The error for a failed ownership proof now reads `This entry was not made with this browser's key.`, because the key lives in the browser's `localStorage`, not in the wallet. The README, the API tutorial and the network test's header said the local devnet wasn't on Ledger 9; `npm run test:local` passes on it, so they give the local commands first. Comments and tutorial prose that named Midnight.js 5 name Midnight.js 6, the pinned version.
 - `examples/leaderboard` turns on the wallet SDK's `skipLedgerV8DustHistory`, as the other examples do, so a new wallet's first sync on preprod skips the Ledger 8 DUST history (about 6 minutes instead of about 70). It was added on its own branch and missed the change that turned it on everywhere else.
@@ -35,6 +38,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Vite 6.4.6 (from 6.4.5) for the examples, their UIs, the `mnkit-*` packages and the mnkit templates, and 8.4.2 (from 8.3.4) for the copy `vite-node` installs. Both fix [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), remote code execution through a dev server exposed to the network with `--host` or `server.host`. No script or config here exposes it.
+
+## mnkit 0.2.1 (2026-12-28)
+
+Fixes for `mnkit` and its runtime packages. Update mnkit in your project and upgrade it: `npm install --save-dev mnkit@latest && npx mnkit upgrade`. `npm update` alone brings the funding fix, but not the rest.
+
+Preprod still goes through Blockfrost in this version, and Blockfrost stops its Midnight services on 31 January 2027. From then on `test:preprod`, `deploy:preprod` and `doctor:preprod` don't work until a later mnkit release moves preprod to another provider ([issue 175](https://github.com/midnightntwrk/midnight-examples/issues/175)). Local and Preview are not affected.
+
+### Changed
+
+- The local devnet (`compose.yml`) runs node 2.1.300 and indexer 4.4.200 (from 2.1.101 and 4.4.101). If you have a devnet running, recreate it: `npm run env:down`, then `npm run env:up`.
+- `mnkit add ui` writes jsdom 29 (from 26) for the UI's unit tests.
+
+### Fixed
+
+- On a remote network, `@midnightntwrk/mnkit-wallet` (`startWallet`, `waitForNightThenDust`) counts only NIGHT when it checks that a wallet is funded. Before, any unshielded token passed, so a wallet with another token and no NIGHT got no faucet prompt, and then failed or waited for DUST until it timed out ([issue 184](https://github.com/midnightntwrk/midnight-examples/issues/184)).
+- `mnkit init` no longer puts a Midnight Foundation license header on your project's TypeScript files. `mnkit upgrade` takes that exact header off the files of a project made with an earlier mnkit, including your contracts' helpers and tests; any other header stays ([issue 162](https://github.com/midnightntwrk/midnight-examples/issues/162)).
+
+### Security
+
+- Vite 6.4.6 (from 6.4.5) in generated projects and their UIs, for [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), and jsdom 29 in the UI, for CVE-2026-133245 in parse5.
 
 ## mnkit 0.2.0 (2026-12-13)
 

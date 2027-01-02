@@ -391,6 +391,90 @@ describe('mnkit upgrade', () => {
     expect(hasChanges(planUpgrade(dir, { tc, version: VERSION }))).toBe(false);
   });
 
+  describe('the license header mnkit 0.2.0 wrote (issue 162)', () => {
+    /** The header as the template still has it for the monorepo. */
+    const HEADER = `${renderExample(TEMPLATE_DIR, { name: 'hello-world', tc })
+      .find((f) => f.rel === 'src/providers.ts')
+      .content.split('\n')
+      .slice(0, 14)
+      .join('\n')}\n`;
+    const TS = ['contract/deploy-args.ts', 'contract/index.ts', 'src/config.ts', 'src/deployments.ts', 'src/providers.ts', 'src/test/hello-world.sim.test.ts', 'src/test/hello-world.test.ts', 'scripts/deploy.ts', 'scripts/wait-for-dust.ts'];
+
+    /** A project as 0.2.0 scaffolded it: the header on every TypeScript file, with a blank line after it except in fund-wallet.ts. */
+    function headerProject(version = '0.2.0') {
+      const dir = currentProject();
+      const manifest = manifestOf(dir);
+      manifest.mnkit = version;
+      for (const rel of [...TS, 'scripts/fund-wallet.ts']) {
+        const text = `${HEADER}${rel === 'scripts/fund-wallet.ts' ? '' : '\n'}${read(dir, rel)}`;
+        write(dir, rel, text);
+        if (rel in manifest.files) manifest.files[rel] = fileHash(text);
+      }
+      write(dir, 'mnkit.json', `${JSON.stringify(manifest, null, 2)}\n`);
+      return dir;
+    }
+
+    it("goes from the template's files and from yours, and nothing else changes", () => {
+      const dir = headerProject();
+      const plan = planUpgrade(dir, { tc, version: VERSION });
+      expect(kinds(plan)).toMatchObject({ 'src/providers.ts': 'update', 'scripts/fund-wallet.ts': 'update', 'contract/index.ts': 'header', 'src/test/hello-world.test.ts': 'header' });
+      expect(hasChanges(plan)).toBe(true);
+      applyUpgrade(dir, plan);
+      const fresh = currentProject();
+      for (const rel of [...TS, 'scripts/fund-wallet.ts']) expect(read(dir, rel), rel).toBe(read(fresh, rel));
+      expect(hasChanges(planUpgrade(dir, { tc, version: VERSION }))).toBe(false);
+    });
+
+    it.each([false, true])('leaves nothing to merge in a file you edited, and keeps your edits (--force: %s)', (force) => {
+      const dir = headerProject();
+      for (const rel of ['src/providers.ts', 'scripts/fund-wallet.ts']) write(dir, rel, `${read(dir, rel)}// mine\n`);
+      const plan = planUpgrade(dir, { tc, version: VERSION, force });
+      expect(kinds(plan)).toMatchObject({ 'src/providers.ts': 'header', 'scripts/fund-wallet.ts': 'header' });
+      applyUpgrade(dir, plan);
+      const fresh = currentProject();
+      for (const rel of ['src/providers.ts', 'scripts/fund-wallet.ts']) {
+        expect(read(dir, rel)).toBe(`${read(fresh, rel)}// mine\n`);
+        expect(fs.existsSync(path.join(dir, `${rel}.mnkit-new`))).toBe(false);
+      }
+      expect(hasChanges(planUpgrade(dir, { tc, version: VERSION }))).toBe(false);
+    });
+
+    it('keeps CRLF line endings', () => {
+      const dir = headerProject();
+      toCrlf(dir);
+      applyUpgrade(dir, planUpgrade(dir, { tc, version: VERSION }));
+      expect(read(dir, 'contract/index.ts')).toBe(read(currentProject(), 'contract/index.ts').replaceAll('\n', '\r\n'));
+    });
+
+    it('goes along with a renamed import in the same file', () => {
+      const dir = headerProject();
+      write(dir, 'src/mine.ts', `${HEADER}\nimport '@midnight-ntwrk/mnkit-sim';\n`);
+      const plan = planUpgrade(dir, { tc, version: VERSION });
+      expect(plan.files.filter((f) => f.rel === 'src/mine.ts').map((f) => f.kind).sort()).toEqual(['header', 'rename']);
+      applyUpgrade(dir, plan);
+      expect(read(dir, 'src/mine.ts')).toBe("import '@midnightntwrk/mnkit-sim';\n");
+    });
+
+    it('stays when it is not exactly the one mnkit wrote', () => {
+      const dir = headerProject();
+      const other = {
+        'src/a.ts': HEADER.replace('Midnight Foundation', 'Someone Else'),
+        'src/b.ts': HEADER.replace('example-hello-world', 'example-other'),
+        'src/c.ts': `#!/usr/bin/env node\n${HEADER}`,
+      };
+      for (const [rel, text] of Object.entries(other)) write(dir, rel, text);
+      applyUpgrade(dir, planUpgrade(dir, { tc, version: VERSION }));
+      for (const [rel, text] of Object.entries(other)) expect(read(dir, rel), rel).toBe(text);
+    });
+
+    it('stays in a project from 0.2.1 or later, where only you can have put it', () => {
+      const dir = currentProject();
+      setManifest(dir, (m) => ({ ...m, mnkit: '0.2.1' }));
+      write(dir, 'contract/index.ts', `${HEADER}\n${read(dir, 'contract/index.ts')}`);
+      expect(planUpgrade(dir, { tc, version: '0.2.2' }).files).toEqual([]);
+    });
+  });
+
   it('refuses outside a project', () => {
     expect(() => planUpgrade(tmpDir(), { tc })).toThrow(/one with a mnkit.json/);
   });

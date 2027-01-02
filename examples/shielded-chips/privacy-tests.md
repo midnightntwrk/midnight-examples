@@ -15,6 +15,9 @@ documented privacy assumptions actually hold against live on-chain state.
 > it yet. The contracts and the privacy test suite (`src/test/privacy.test.ts`)
 > are on Ledger 9; the findings below are the Ledger 8 run's.
 
+> Both suites now run with `npm run test:full`. At the time of this report
+> `npm run test:local` ran them; it now runs the short suite.
+
 ---
 
 ## 1. Ran the DApp on local — 17/17 e2e tests passed
@@ -116,7 +119,7 @@ npm run compile    # both contracts + ZK keys
 npm run env:up     # node + indexer + proof-server
 npm run wait:dust  # genesis wallet has DUST for fees
 
-npm run test:local                                                  # both suites, sequentially (29 tests)
+npm run test:full                                                   # both suites, sequentially (30 tests)
 MIDNIGHT_NETWORK=local npx vitest run src/test/privacy.test.ts  # privacy checks only (12 tests)
 
 npm run env:down         # tear down the devnet

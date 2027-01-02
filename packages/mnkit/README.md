@@ -118,6 +118,11 @@ tell what you changed:
   after that, your merge counts as your edit of the new version
 - a file you deleted stays deleted (`--force` restores it)
 
+mnkit 0.2.0 and earlier put a Midnight Foundation license header on your
+project's TypeScript files by mistake. Upgrading from one of those takes that
+exact header off every file that starts with it, your contracts' helpers and
+tests included; any other header stays.
+
 The UI file rendered from your compiled contract (`ui/src/midnight/contract.ts`)
 also changes when the contract does. `upgrade` re-renders it the same way, but
 a contract change alone doesn't make `--check` fail. Without a compiled

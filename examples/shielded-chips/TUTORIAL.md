@@ -53,6 +53,7 @@ src/
   config.ts        # network endpoints
   providers.ts     # wires wallet + proof server + indexer into a provider set
   wallet.ts        # MidnightWalletProvider, wallet sync, splitShieldedCoin
+  test/shielded-chips.test.ts # the short suite CI runs: each token operation once
   test/roulette.test.ts   # the end-to-end game, driven through the SDK
   test/privacy.test.ts    # asserts no secret nonce or wallet key reaches the chain
 contract/
@@ -1163,14 +1164,15 @@ npm run env:up
 npm run wait:dust     # wait until the genesis wallet has DUST to pay fees
 ```
 
-Run the test script:
+Run the full suite:
 
 ```bash
-npm run test:local
+npm run test:full
 ```
 
-This runs both suites one after the other: `roulette.test.ts` below, then
-`privacy.test.ts` (see [`privacy-tests.md`](./privacy-tests.md)). Tear the
+This runs two files one after the other: `roulette.test.ts` below, then
+`privacy.test.ts` (see [`privacy-tests.md`](./privacy-tests.md)). For a quicker
+check, `npm run test:local` does each token operation once. Tear the
 devnet down with `npm run env:down` when you are done.
 
 Successful output looks like this (wallet-sync chatter trimmed):

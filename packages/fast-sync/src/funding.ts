@@ -21,8 +21,9 @@ import type { Logger } from 'pino';
 /** How long to wait for a human to visit the faucet, and for DUST to accrue. */
 export const FUND_TIMEOUT_MS = Number(process.env['MIDNIGHT_FUND_TIMEOUT_MS'] ?? 30 * 60_000);
 
+/** Whether the wallet holds NIGHT. Other unshielded tokens don't count: only NIGHT generates DUST. */
 function hasNight(s: FacadeState): boolean {
-  return Object.values(s.unshielded.balances).some((v) => v > 0n);
+  return (s.unshielded.balances[unshieldedToken().raw] ?? 0n) > 0n;
 }
 
 /** How long one indexer request may take before it counts as unanswered. */
